@@ -2,7 +2,7 @@
 
 Tarefas pequenas para quem está chegando. Abra uma issue dizendo qual vai pegar.
 
-1. **Limpar o cache antigo.** `canivete cache:clear`, ou apagar no início as pastas de builds que não são o atual (`src/bundle.rs`).
+1. **Limpar o cache antigo.** `solobin cache:clear`, ou apagar no início as pastas de builds que não são o atual (`src/bundle.rs`).
 2. **Valor em várias linhas no `.env`.** Hoje é erro (`src/dotenv.rs`).
 3. **`*` em `[build].exclude`.** Hoje só aceita caminhos (`src/config.rs`).
 4. **`If-Range` em `public/`.** Responder o arquivo inteiro quando ele mudou, para a retomada de download não misturar versões (`src/http.rs`).

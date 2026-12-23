@@ -1,6 +1,6 @@
 # PHP embutido
 
-O Canivete liga contra um PHP ZTS com SAPI embed estática. Há dois conjuntos, ambos com PHP 8.5.14.
+O solobin liga contra um PHP ZTS com SAPI embed estática. Há dois conjuntos, ambos com PHP 8.5.14.
 
 | | Padrão | Completo |
 |---|---|---|
@@ -24,10 +24,10 @@ scripts/php-completo.sh && PHP_ROOT=.php/completo scripts/prova.sh todos   # tud
 
 Fora dos dois: `intl`, `gd`, `redis`, `pgsql`, `zip`, `pcntl`. Extensão dinâmica não carrega.
 
-`canivete version` mostra o que o executável em uso realmente traz. Para conferir o completo:
+`solobin version` mostra o que o executável em uso realmente traz. Para conferir o completo:
 
 ```sh
-target/completo/debug/canivete run scripts/conferir-completo.php
+target/completo/debug/solobin run scripts/conferir-completo.php
 ```
 
 ## De onde vem cada biblioteca
@@ -50,9 +50,9 @@ No completo, o executável só depende de `libSystem`, `libresolv` e dos framewo
 
 Endereço e SHA-256 de cada uma estão em `scripts/php-completo.sh`. Os textos de licença estão em `licenses/PHP.txt` e `licenses/spc/`, copiados de `.php/completo/license` depois da compilação.
 
-O fonte do PHP traz código de outros autores com aviso próprio: PCRE2, Lexbor, uriparser, xxHash, libmbfl, libmagic e outros. `licenses/php/` tem as licenças deles e, em `avisos-do-codigo.txt`, os avisos que só existem nos arquivos `.c` e `.h`. Mudou a versão do PHP, rode `scripts/licencas-php.sh`. `canivete licenses` mostra tudo.
+O fonte do PHP traz código de outros autores com aviso próprio: PCRE2, Lexbor, uriparser, xxHash, libmbfl, libmagic e outros. `licenses/php/` tem as licenças deles e, em `avisos-do-codigo.txt`, os avisos que só existem nos arquivos `.c` e `.h`. Mudou a versão do PHP, rode `scripts/licencas-php.sh`. `solobin licenses` mostra tudo.
 
-**LGPL.** A GNU libiconv entra estática, assim como a `libmbfl` e a `libbcmath` que vêm no código do PHP. A LGPL pede que quem recebe o executável possa trocar a biblioteca e ligar de novo. O código do Canivete é aberto e a aplicação empacotada é código PHP, então dá para recompilar o runtime e empacotar outra vez. Isto não é parecer jurídico.
+**LGPL.** A GNU libiconv entra estática, assim como a `libmbfl` e a `libbcmath` que vêm no código do PHP. A LGPL pede que quem recebe o executável possa trocar a biblioteca e ligar de novo. O código do solobin é aberto e a aplicação empacotada é código PHP, então dá para recompilar o runtime e empacotar outra vez. Isto não é parecer jurídico.
 
 **HTTPS.** No macOS, o OpenSSL do completo lê os certificados de `/etc/ssl/cert.pem`.
 

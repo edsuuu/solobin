@@ -1,31 +1,31 @@
-# Laravel no Canivete
+# Laravel no solobin
 
-Uma aplicação Laravel comum roda no modo clássico: o `public/index.php` sobe do zero a cada pedido, como no PHP-FPM. Precisa do canivete compilado com o PHP completo:
+Uma aplicação Laravel comum roda no modo clássico: o `public/index.php` sobe do zero a cada pedido, como no PHP-FPM. Precisa do solobin compilado com o PHP completo:
 
 ```sh
 scripts/php-completo.sh
 PHP_ROOT=.php/completo cargo build --release
 ```
 
-Com o PHP padrão, o `canivete build` recusa o projeto e diz quais extensões faltam.
+Com o PHP padrão, o `solobin build` recusa o projeto e diz quais extensões faltam.
 
 Testado com `laravel/laravel` 13.11.0 no macOS arm64 (`tests/laravel.rs`): página inicial, banco SQLite, sessão no banco, proteção contra CSRF, upload e `/storage`, no projeto e no executável.
 
 ## No projeto
 
 ```sh
-canivete run artisan migrate
-canivete serve            # ou: canivete dev
+solobin run artisan migrate
+solobin serve            # ou: solobin dev
 ```
 
-Nada muda no projeto. O modo clássico é escolhido porque existe `public/index.php`. O `canivete.toml` é opcional; sem ele valem os padrões (8 MB por envio, 30 s por pedido).
+Nada muda no projeto. O modo clássico é escolhido porque existe `public/index.php`. O `solobin.toml` é opcional; sem ele valem os padrões (8 MB por envio, 30 s por pedido).
 
 ## No servidor
 
 ```sh
 composer install --no-dev --optimize-autoloader
 npm run build                                   # se o projeto usa Vite
-canivete build                                  # gera ./loja e lista o que ficou de fora
+solobin build                                   # gera ./loja e lista o que ficou de fora
 scp loja servidor:/srv/loja/
 ```
 
@@ -67,11 +67,11 @@ Ao lado do executável, em `<executável>-dados`:
 
 Para atualizar, troque o executável, rode `migrate --force` e inicie de novo. Os dados continuam lá.
 
-- **Outra pasta:** `./loja --data /var/lib/loja` e `./loja run --data /var/lib/loja artisan migrate --force`, ou `CANIVETE_DATA=/var/lib/loja` no ambiente ou no `.env`. Use a mesma nos dois comandos. Na variável, caminho relativo parte da pasta do executável.
-- **O nome importa.** `loja-v2` procura `loja-v2-dados`. Se o nome ou a pasta do executável muda a cada versão, defina `CANIVETE_DATA`.
+- **Outra pasta:** `./loja --data /var/lib/loja` e `./loja run --data /var/lib/loja artisan migrate --force`, ou `SOLOBIN_DATA=/var/lib/loja` no ambiente ou no `.env`. Use a mesma nos dois comandos. Na variável, caminho relativo parte da pasta do executável.
+- **O nome importa.** `loja-v2` procura `loja-v2-dados`. Se o nome ou a pasta do executável muda a cada versão, defina `SOLOBIN_DATA`.
 - **O código fica em outro lugar.** Ele é extraído para o cache do usuário, uma cópia por instalação (pasta do executável mais pasta de dados), e troca a cada `build`. Não grave em `base_path()` nem em `database_path()`: use `storage_path()`.
 - **`DB_DATABASE` relativo** cai na pasta do código. O runtime avisa ao iniciar; use um caminho absoluto ou apague a linha.
-- **A pasta de dados não entra no próximo `build`.** O executável deixa nela um arquivo vazio, `.canivete-dados`, e o `build` pula e lista toda pasta que o tem, mesmo que o executável já tenha saído dali. Banco ou uploads que você mandou para outro lugar do projeto, com `DB_DATABASE` ou `LARAVEL_STORAGE_PATH`, precisam de `[build].exclude`.
+- **A pasta de dados não entra no próximo `build`.** O executável deixa nela um arquivo vazio, `.solobin-dados`, e o `build` pula e lista toda pasta que o tem, mesmo que o executável já tenha saído dali. Banco ou uploads que você mandou para outro lugar do projeto, com `DB_DATABASE` ou `LARAVEL_STORAGE_PATH`, precisam de `[build].exclude`.
 - `LARAVEL_STORAGE_PATH` e `DB_DATABASE` definidos por você são respeitados. O primeiro precisa ser absoluto; relativo, o executável não inicia.
 
 ## `/storage`
@@ -87,6 +87,6 @@ Saem com `ETag` e `Cache-Control: no-cache`: o navegador guarda o arquivo e perg
 ## O que não é suportado
 
 - **Modo worker.** O Laravel sobe a cada pedido. Para tê-lo na memória entre pedidos, use o FrankenPHP com Octane.
-- **Filas e agendador mantidos pelo Canivete.** `[[worker]]` não passa argumentos ao script, então não serve para `artisan queue:work`. `./loja run artisan queue:work` por fora inicia e termina com a fila vazia; com trabalho na fila não foi testado. `schedule:run` chama o `php` do sistema para as tarefas em segundo plano, e no servidor ele não existe.
-- **`parallel()`** é do framework do Canivete, que o modo clássico não carrega.
+- **Filas e agendador mantidos pelo solobin.** `[[worker]]` não passa argumentos ao script, então não serve para `artisan queue:work`. `./loja run artisan queue:work` por fora inicia e termina com a fila vazia; com trabalho na fila não foi testado. `schedule:run` chama o `php` do sistema para as tarefas em segundo plano, e no servidor ele não existe.
+- **`parallel()`** é do framework do solobin, que o modo clássico não carrega.
 - **Laravel no Linux.** Não foi testado: o PHP completo só é montado em macOS arm64.

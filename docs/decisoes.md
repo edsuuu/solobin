@@ -1,4 +1,4 @@
-# Canivete: decisões tomadas sem consulta
+# solobin: decisões tomadas sem consulta
 
 Registro do planejamento de 22/12/2026. Os motivos técnicos estão em `arquitetura.md`.
 
@@ -9,7 +9,7 @@ Registro do planejamento de 22/12/2026. Os motivos técnicos estão em `arquitet
 - "Paralelismo real" é `parallel()` em threads do sistema, sem memória compartilhada. O limite (cópia por `serialize`, função que captura recurso não cruza) vai escrito no README.
 - "Qualquer plataforma": a v1 é conferida no macOS ARM64. Linux fica escrito e a cargo do CI. Windows e Android são etapas, com o que cada uma exige.
 - O `.env` não entra no binário. Segredo embutido em arquivo distribuível é erro de segurança, mesmo sendo cômodo. O mesmo vale para `auth.json`, `bootstrap/cache/*.php` e `database/*.sqlite*` (acrescentados na revisão).
-- Quem só quer servir Laravel rápido hoje é mandado ao FrankenPHP com Octane. O README diz no que o Canivete é diferente e no que não é.
+- Quem só quer servir Laravel rápido hoje é mandado ao FrankenPHP com Octane. O README diz no que o solobin é diferente e no que não é.
 - Licença Apache-2.0 (ferramenta, regra do programa).
 - A cadeia de tarefas é em série, com uma única tarefa paralela, porque as tarefas dividem a mesma pasta e o mesmo binário.
 
@@ -21,7 +21,7 @@ Protótipo descartável rodado em pasta temporária, macOS 27.2 ARM64, Rust 1.97
 - **PHP ZTS embed estático compila aqui.** Tarball de php.net (SHA-256 conferido com o publicado), `./configure --disable-all --enable-embed=static --enable-zts ...` e `make -j2`: 129 s, `libphp.a` de 42 MB.
 - **Liga em Rust e roda.** Shim em C de 98 linhas mais 140 linhas de Rust, sem crate externa. Executável de 8,6 MB que depende só de `libSystem` e `libresolv`. Início do PHP em 2 a 7 ms. Opcache ativo.
 - **Paralelismo real.** `./target/release/proto`: uma thread com o laço de CPU, 228 ms; quatro threads com a mesma carga cada, 245 ms. Razão 1,08.
-- **Worker persistente.** Quatro threads em `while (canivete_handle(...))`, 80.000 chamadas em 282 ms (284 mil por segundo, sem HTTP). O contador em memória de cada thread chegou a 20.000 com o mesmo instante de inicialização.
+- **Worker persistente.** Quatro threads em `while (solobin_handle(...))`, 80.000 chamadas em 282 ms (284 mil por segundo, sem HTTP). O contador em memória de cada thread chegou a 20.000 com o mesmo instante de inicialização.
 - **Falha contida.** Função inexistente, exceção não tratada, `exit(3)`, estouro de memória e recursão sem fim retornaram erro; a execução seguinte na mesma thread funcionou.
 - **`set_time_limit` mata o processo no macOS com ZTS.** `set_time_limit(1)` com laço infinito e com `sleep(3)`: o processo inteiro saiu com código 142 (SIGALRM). `php -i` mostra `Zend Max Execution Timers => disabled`; o `configure` só os liga em Linux e FreeBSD.
 - **Vigia funciona.** Outra thread marcou `EG(timed_out)` e `EG(vm_interrupt)` da thread em laço: abortou em 505 ms com "Maximum execution time exceeded" e a thread executou o código seguinte. `set_time_limit` trocado por função inofensiva não armou sinal.
@@ -60,7 +60,7 @@ O plano foi reprovado com 12 pontos: 5 que bloqueiam e 7 menores. Conferi cada u
 - **Segredos no pacote (bloqueia).** Conferido pela leitura da lista de exclusões e pelo caminho `bootstrap/cache/config.php` no `Application.php` do Laravel. Exclusões acrescentadas, lista impressa no `build` e teste estendido.
 - **PHP padrão sem banco nem curl (bloqueia).** Conferido que o SDK das Command Line Tools tem `sqlite3.h`, `curl/curl.h`, `libsqlite3.tbd` e `libcurl.4.tbd`. A compilação de 3 min 18 s e a execução de PDO sqlite e `curl_version()` são medição do revisor: não repeti, para não gastar a máquina dividida com o que a T1 já tem de provar com teste.
 - **Mac para Linux (bloqueia).** Conferido pela leitura: o `objetivo.md` mostrava `scp loja servidor:` sem dizer que o alvo é o da máquina do `build`. Aviso junto do exemplo, alvo impresso pelo `build` e teste de `--stub` com ELF.
-- **Menores.** Porta da T5, `max_requests = 0`, `max_body_mb` ligado ao PHP, `public/storage`, teto de threads presas, corrida do vigia e cache nos testes: conferidos pela leitura dos três documentos. Todos procedem. Sobre o cache, o problema era maior que o apontado: o framework também é extraído para o cache em `serve`, então todo teste gravaria na pasta pessoal, não só os iniciados com `env -i`. A regra virou "todo processo de teste recebe `CANIVETE_CACHE` temporário".
+- **Menores.** Porta da T5, `max_requests = 0`, `max_body_mb` ligado ao PHP, `public/storage`, teto de threads presas, corrida do vigia e cache nos testes: conferidos pela leitura dos três documentos. Todos procedem. Sobre o cache, o problema era maior que o apontado: o framework também é extraído para o cache em `serve`, então todo teste gravaria na pasta pessoal, não só os iniciados com `env -i`. A regra virou "todo processo de teste recebe `SOLOBIN_CACHE` temporário".
 
 ### Onde a correção ficou diferente da sugerida
 
@@ -81,7 +81,7 @@ Nenhum.
 
 - Compilar o PHP padrão com PDO, SQLite e curl e ligar o Rust contra ele (medido pelo revisor, não repetido).
 - O leitor de `.env` em Rust e a importação do ambiente para `$_ENV` nos dois modos.
-- `artisan` rodando pelo `canivete run` com a SAPI se apresentando como `cli`.
+- `artisan` rodando pelo `solobin run` com a SAPI se apresentando como `cli`.
 - A `libsui` anexando o pacote a um ELF mínimo montado em teste.
 - O contador de closures dentro do PHP 8.5 ZTS embutido; rodou no PHP 8.4 do sistema.
 - Closure com atributo na linha anterior ao `fn`: `getStartLine()` pode apontar outra linha e a contagem dar zero.
@@ -94,8 +94,8 @@ Medido em `target/minimo/release`, com a máquina dividida: `libphp.a` de 44 MB,
 
 - **Sem `rust-toolchain.toml`.** Fixar `1.97.1` faria o `rustup` baixar outra toolchain para a pasta pessoal: aqui a 1.97.1 está instalada como `stable`. A versão mínima está em `rust-version`, no `Cargo.toml`, e o Cargo recusa uma mais antiga.
 - **`Pool::submit(job, on_done)` no lugar de `Ticket::wait()`.** O `http.rs` é assíncrono; esperar um `Ticket` prenderia uma thread por requisição. Com a função de retorno, quem envia escolhe o canal e o pool continua só com a biblioteca padrão. Descartar o trabalho sem `finish` descarta a função, e quem espera descobre a falha.
-- **`cv_host_status` e `cv_host_header` no lugar de `cv_host_send_headers`.** Uma chamada por cabeçalho dispensa montar um vetor em C.
-- **`cv_execute` devolve o código de saída do script** (0 a 255) ou -1 quando a requisição não inicia. O `run` precisa do código.
+- **`sb_host_status` e `sb_host_header` no lugar de `sb_host_send_headers`.** Uma chamada por cabeçalho dispensa montar um vetor em C.
+- **`sb_execute` devolve o código de saída do script** (0 a 255) ou -1 quando a requisição não inicia. O `run` precisa do código.
 - **`version` e `run` usam o mesmo caminho.** A lista de extensões sai de `php/version.php`, sem função em C para isso.
 - **Corpo limitado a 8 MB fixos**, com 413, igual ao `post_max_size` padrão do PHP. O limite configurável é da T4.
 - **Exclusões de segredo já no primeiro `build`** (`.env*`, `auth.json`, banco e cache de configuração). Falta listar o que ficou de fora, que é da T7. Link simbólico é recusado sempre; a exceção de `public/storage` também é da T7.
@@ -132,24 +132,24 @@ Medido em `target/minimo/release`, 8 workers, `ab -k -c 32`, máquina dividida: 
 
 ### Onde o código ficou diferente do plano
 
-- **O vigia já funciona, em `src/php/watchdog.rs`.** `set_time_limit`, `ini_set('max_execution_time')` e `max_execution_time` em `[php].ini` chegam ao host por `cv_host_time_limit`, e uma thread única interrompe quem passou do prazo. Sem isso, entre a T2 e a T4 um `set_time_limit(1)` não faria nada, e o `run` nunca teria prazo. O cliente recebe 500; o 504, o prazo por requisição do servidor e a thread substituta continuam na T4.
+- **O vigia já funciona, em `src/php/watchdog.rs`.** `set_time_limit`, `ini_set('max_execution_time')` e `max_execution_time` em `[php].ini` chegam ao host por `sb_host_time_limit`, e uma thread única interrompe quem passou do prazo. Sem isso, entre a T2 e a T4 um `set_time_limit(1)` não faria nada, e o `run` nunca teria prazo. O cliente recebe 500; o 504, o prazo por requisição do servidor e a thread substituta continuam na T4.
 - **O prazo é trocado no tratador da diretiva, não na função `set_time_limit`.** Um lugar só cobre as três entradas. `max_input_time` também armaria o alarme do processo, então fica sempre em -1: o corpo já chegou inteiro quando o PHP começa.
 - **O vigia insiste a cada segundo** até a execução terminar, porque uma função de encerramento também pode entrar em laço depois do primeiro aviso.
 - **O prazo de um pedido não passa para o seguinte.** As outras diretivas trocadas com `ini_set` continuam valendo no worker, como todo estado global.
-- **`canivete run` ignora `max_execution_time` de `[php].ini`**, como o `php` da linha de comando. Vale o que o script pedir.
-- **`src/dotenv.rs` separado de `config.rs`.** Segue as regras do `vlucas/phpdotenv`, para o `env()` do Laravel e o do Canivete lerem igual: `#` começa comentário mesmo sem espaço antes, valor com espaço exige aspas, `${NOME}` sem valor fica como está. Linha inválida impede o início e mostra o número dela.
+- **`solobin run` ignora `max_execution_time` de `[php].ini`**, como o `php` da linha de comando. Vale o que o script pedir.
+- **`src/dotenv.rs` separado de `config.rs`.** Segue as regras do `vlucas/phpdotenv`, para o `env()` do Laravel e o do solobin lerem igual: `#` começa comentário mesmo sem espaço antes, valor com espaço exige aspas, `${NOME}` sem valor fica como está. Linha inválida impede o início e mostra o número dela.
 - **Antecipado da T4: `mode`, `max_body_mb`, `[php].memory_limit` e `[php].ini`.** São necessários para testar os dois modos e os limites. O 413 já segue `max_body_mb`. Sem `mode`, a existência de `public/index.php` pede o clássico, porque o Laravel também tem `routes/web.php`.
 - **`request_order=GP`**, como no `php.ini` de produção: cookie não entra em `$_REQUEST`.
 - **`exit` no modo clássico responde normalmente.** É o fim comum de um script PHP. No worker ele encerraria o laço e continua dando 500, como diz o critério 6.
 - **Erro fatal depois de a saída começar dá 500 nos dois modos.** O FPM responderia 200 com o corpo pela metade; aqui a resposta ainda está na memória. No worker, `php/worker.php` passou a segurar a saída com `ob_start`.
 - **Só cabeçalho com letras, dígitos e hífen no nome chega ao `$_SERVER`.** `X_Dono`, `X.Dono` e `X-Dono` viram a mesma variável, porque o PHP troca `.` por `_` ao registrá-la, e um cliente passaria por cima do cabeçalho posto pelo proxy. É a regra padrão do Nginx.
-- **`scripts/prova.sh` roda os testes de unidade junto de cada arquivo de teste.** O teste da marca atrasada (200 rodadas) precisa chamar `cv_interrupt` por dentro e fica em `src/php/mod.rs`.
-- **`canivete_info()` devolve `version` e `dev`.** `dev` vem de `Engine::start` e hoje é sempre falso; o comando `dev` da T4 passa verdadeiro.
+- **`scripts/prova.sh` roda os testes de unidade junto de cada arquivo de teste.** O teste da marca atrasada (200 rodadas) precisa chamar `sb_interrupt` por dentro e fica em `src/php/mod.rs`.
+- **`solobin_info()` devolve `version` e `dev`.** `dev` vem de `Engine::start` e hoje é sempre falso; o comando `dev` da T4 passa verdadeiro.
 - **`docs/prototipo/` apagada.** O código real cobre tudo que ela provava.
 
 ### Achados para as próximas tarefas
 
-- Quem chama `cv_interrupt` precisa garantir que a thread ainda está no trabalho vencido. O vigia faz isso tirando a thread da lista, sob a trava, antes de `cv_clear_interrupt`. Se a T4 usar outro registro, a ordem é a mesma.
+- Quem chama `sb_interrupt` precisa garantir que a thread ainda está no trabalho vencido. O vigia faz isso tirando a thread da lista, sob a trava, antes de `sb_clear_interrupt`. Se a T4 usar outro registro, a ordem é a mesma.
 - Para o prazo do servidor, basta a T4 chamar `watchdog::arm` ao receber o trabalho. A mensagem do PHP mostra o valor de `max_execution_time`; sem essa diretiva, ela diria "0 seconds".
 - A sessão é gravada e solta antes da resposta. Depois dela, o pedido seguinte do mesmo cliente esperaria um worker parado.
 - `$_ENV` e `$_SERVER` são refeitos a cada pedido. Um leitor de `.env` próprio, chamado na subida da aplicação, perde o que escreveu neles; o `.env` lido pelo runtime não tem esse problema.
@@ -163,8 +163,8 @@ Medido em `target/minimo/release`, 8 workers, `ab -k -c 32`, máquina dividida: 
 - **JSON declarado e inválido dá 400.** O Laravel entrega a entrada vazia; aqui o dado não some calado.
 - **Depreciação fica no log.** Avisos e notices viram `ErrorException`; `E_DEPRECATED` e `E_USER_DEPRECATED` não, para uma biblioteca antiga não derrubar a aplicação.
 - **`route()` entrou nos ajudantes.** Sem ele, `->name()` não teria uso.
-- **Os ajudantes são declarados antes do `vendor/autoload.php`.** Os do `illuminate/support` só se declaram quando o nome está livre, então valem os do Canivete onde o nome se repete: `env()` e `e()`. O `e()` daqui não conhece `Htmlable` nem enum.
-- **`data_get()` não é ajudante global.** É `Canivete\data_get`, que só lê arrays. A versão global tomava o lugar da do Laravel e quebrava as coleções: `pluck`, `where` e `sortBy` sobre objetos.
+- **Os ajudantes são declarados antes do `vendor/autoload.php`.** Os do `illuminate/support` só se declaram quando o nome está livre, então valem os do solobin onde o nome se repete: `env()` e `e()`. O `e()` daqui não conhece `Htmlable` nem enum.
+- **`data_get()` não é ajudante global.** É `Solobin\data_get`, que só lê arrays. A versão global tomava o lugar da do Laravel e quebrava as coleções: `pluck`, `where` e `sortBy` sobre objetos.
 - **Avisos do próprio PHP saem pelo `sapi_error` do SAPI.** Sem ele, cabeçalho com quebra de linha, `header()` depois da saída e multipart hostil derrubavam o processo. No framework, quebra de linha em cabeçalho vira `ErrorException` e resposta 500.
 - **`Set-Cookie` da resposta se soma aos cookies do PHP.** `Response::send()` substitui os outros cabeçalhos de mesmo nome, mas não esse: apagaria o cookie da sessão e os de `setcookie()`. Na própria `Response`, chamar `header()` de novo com o mesmo nome troca o valor; para mais de um cookie, passe uma lista.
 - **`check` não entra em `vendor/`, `node_modules/` nem em pasta oculta** e não segue link simbólico. Um processo compila um arquivo por execução do PHP, com `opcache.enable_cli=1`. Erro de sintaxe sai como `arquivo:linha`; erro fatal de compilação sai no texto do próprio PHP, com o arquivo e a linha.
@@ -185,7 +185,7 @@ Medido em `target/minimo/release`, 8 workers, `ab -k -c 32`, máquina dividida: 
 ### Onde o código ficou diferente do plano
 
 - **`submit(job, on_done)` entrega um `Outcome`** (`Done`, `TimedOut`, `Busy` ou `Failed`), no lugar de `Ticket::wait()`, pelo motivo registrado na T1. `Exit` não ganhou `Recycle`: a caixa de entrada para de entregar e o pool decide se recicla, aposenta ou encerra.
-- **`request_timeout` é o teto de um pedido.** `set_time_limit()` e `max_execution_time` podem encurtar o prazo, não esticar. Script longo vai para `canivete run` ou para um worker de fundo, ou pede `request_timeout` maior. `0` desliga.
+- **`request_timeout` é o teto de um pedido.** `set_time_limit()` e `max_execution_time` podem encurtar o prazo, não esticar. Script longo vai para `solobin run` ou para um worker de fundo, ou pede `request_timeout` maior. `0` desliga.
 - **O prazo conta de quando a thread pega o pedido**, e o pedido que passa um prazo inteiro na fila sem ser pego também recebe 504. Sem isso, uma aplicação travada na subida deixaria o cliente esperando para sempre. O total pode chegar perto do dobro do prazo.
 - **Presa é quem não devolve o pedido 200 ms depois da interrupção.** Laço em PHP volta antes e não ganha substituta.
 - **Pedido na fila recebe 503** se as últimas threads do rodízio ficarem presas.
@@ -195,7 +195,7 @@ Medido em `target/minimo/release`, 8 workers, `ab -k -c 32`, máquina dividida: 
 - **Depreciação continua só no log, também no `dev`.** Com `display_errors=1`, o tratador que devolvia `false` deixaria o PHP escrever o aviso dentro de um JSON.
 - **413 lê e descarta o resto do corpo** (pendência da T1), até o maior entre 64 MB e o dobro de `max_body_mb`, e desiste depois de 2 s de silêncio. Sem isso o navegador recebe conexão cortada no lugar da resposta. Com `Expect: 100-continue` nada é lido.
 - **`ServeFile`, não `ServeDir`.** O caminho é resolvido e conferido no `http.rs` e o `tower-http` entrega exatamente aquele arquivo: não há dois decodificadores para discordar. Só `GET` e `HEAD` entregam arquivo; outros verbos vão para a aplicação. Caminho terminado em `.php` dá 404 com qualquer verbo, inclusive `/index.php` no modo clássico. A crate `tower` não foi necessária.
-- **Falha ao escrever no log ou na saída é ignorada.** O Rust ignora `SIGPIPE`, e em `canivete serve 2>&1 | tee log` com o `tee` encerrado o `eprintln!` entrava em panic: matava o supervisor do pool, cortava a resposta do 504 e, na subida, derrubava o servidor. O log passa por `log::line`, o lint `print_stderr` barra o `eprintln!`, e a saída da aplicação enquanto sobe não vira mais "conexão abortada" no PHP. Em `run`, o `stdout` fechado continua encerrando o script.
+- **Falha ao escrever no log ou na saída é ignorada.** O Rust ignora `SIGPIPE`, e em `solobin serve 2>&1 | tee log` com o `tee` encerrado o `eprintln!` entrava em panic: matava o supervisor do pool, cortava a resposta do 504 e, na subida, derrubava o servidor. O log passa por `log::line`, o lint `print_stderr` barra o `eprintln!`, e a saída da aplicação enquanto sobe não vira mais "conexão abortada" no PHP. Em `run`, o `stdout` fechado continua encerrando o script.
 - **`/healthz` é reservado** e responde `{"threads","busy","stuck","boots"}`, com 503 quando nenhuma thread pode atender. Quem alcança a porta alcança o caminho.
 - **`[tasks]` e `[[worker]]` já são lidos**, para o arquivo da arquitetura não dar erro de chave desconhecida. Só passam a valer na T6; até lá, `[[worker]]` gera um aviso ao iniciar.
 - **Encerramento:** o segundo Ctrl+C não apressa a saída, que acontece no máximo em `shutdown_timeout`.
@@ -213,7 +213,7 @@ Medido em `target/minimo/release`, 8 workers, `ab -k -c 32`, máquina dividida: 
 
 ### Defeito antigo achado aqui
 
-- **`canivete build` escrevia por cima do código do executável no macOS.** A `libsui` acrescenta 152 bytes ao cabeçalho Mach-O e a folga era de 56: os primeiros 96 bytes de código eram trocados desde a T1. Só não aparecia porque a função que estava ali não rodava; com a T6 outra ficou no lugar e o executável empacotado caía com SIGILL. O `codesign -v --strict` não percebe, porque a assinatura é refeita depois. O `build.rs` agora pede `-headerpad` e um teste do `e2e` confere que o cabeçalho termina antes do código. Um arquivo de `--stub` (T7) para macOS precisa da mesma folga.
+- **`solobin build` escrevia por cima do código do executável no macOS.** A `libsui` acrescenta 152 bytes ao cabeçalho Mach-O e a folga era de 56: os primeiros 96 bytes de código eram trocados desde a T1. Só não aparecia porque a função que estava ali não rodava; com a T6 outra ficou no lugar e o executável empacotado caía com SIGILL. O `codesign -v --strict` não percebe, porque a assinatura é refeita depois. O `build.rs` agora pede `-headerpad` e um teste do `e2e` confere que o cabeçalho termina antes do código. Um arquivo de `--stub` (T7) para macOS precisa da mesma folga.
 
 ### Onde o código ficou diferente do plano
 
@@ -228,7 +228,7 @@ Medido em `target/minimo/release`, 8 workers, `ab -k -c 32`, máquina dividida: 
 - **Threads de tarefa reciclam com `max_requests`**, como os workers, e no `dev` a cada tarefa, para reler as classes.
 - **Reinício do worker de fundo:** espera de 100 ms a 5 s. Quem ficou de pé mais de 5 s recomeça de 100 ms. `max_execution_time` de `[php].ini` não vale para ele.
 - **No SIGTERM, `stopping()` passa a `true` na hora**, sem esperar os pedidos em andamento. Depois de `shutdown_timeout` o script é interrompido, ainda tem 200 ms para as funções de encerramento e o processo sai com 1.
-- **No modo clássico o worker de fundo roda sem o framework**, que tomaria os nomes dos ajudantes do Laravel. Ele usa `canivete_stopping()`, e não há `parallel()`.
+- **No modo clássico o worker de fundo roda sem o framework**, que tomaria os nomes dos ajudantes do Laravel. Ele usa `solobin_stopping()`, e não há `parallel()`.
 - **A `serializable-closure` que a aplicação instalou pelo Composer vence a embutida.** Só a 2.2.0 foi testada.
 
 ### Limites conhecidos
@@ -236,10 +236,10 @@ Medido em `target/minimo/release`, 8 workers, `ab -k -c 32`, máquina dividida: 
 - A tarefa roda com o `vendor/autoload.php` e as classes de `app/`, e nada mais: função ou classe declarada em `routes/web.php` não existe lá.
 - Nada volta por referência: `use (&$total)` altera a cópia da tarefa. `$_GET`, `$_POST` e a sessão ficam vazios na tarefa, `echo` vai para o log e `header()` não chega à resposta.
 - A closure perde o `strict_types` do arquivo de origem, porque a biblioteca a recompila sozinha.
-- Editar um arquivo com `canivete serve` no ar pode fazer a tarefa usar o texto novo com a linha antiga. Use `dev` ou reinicie.
+- Editar um arquivo com `solobin serve` no ar pode fazer a tarefa usar o texto novo com a linha antiga. Use `dev` ou reinicie.
 - `__serialize()` ou `__sleep()` de um objeto que cruza threads roda duas vezes: uma na conferência e outra ao serializar.
 - Classe que chama `serialize()` por conta própria e devolve o texto responde pelos recursos que pôs nele: de fora só se vê o texto.
-- `parallel()` não existe em `canivete run`.
+- `parallel()` não existe em `solobin run`.
 - Sem `request_timeout` nem `set_time_limit()`, uma tarefa em laço sem fim prende quem chamou.
 - `stopping()` só é confiável em worker de fundo: em um pedido ou tarefa continua `false` até o pool fechar.
 - Não testado: Linux, o PHP completo e o modo clássico com Laravel de verdade.
@@ -250,16 +250,16 @@ Medido em `target/minimo/release`, 8 workers, `ab -k -c 32`, máquina dividida: 
 
 ### Onde o código ficou diferente do plano
 
-- **Sem `canivete.json` dentro do pacote e sem o marcador `.completo`.** Nada lia o primeiro. O segundo não acrescenta: só um `rename` cria a pasta final, então ela existe inteira ou não existe.
+- **Sem `solobin.json` dentro do pacote e sem o marcador `.completo`.** Nada lia o primeiro. O segundo não acrescenta: só um `rename` cria a pasta final, então ela existe inteira ou não existe.
 - **Todo link simbólico faz o `build` recusar**, também o que aponta para dentro do projeto; a exceção é `public/storage`. Seguir link pede cuidado com ciclo e com link que dá outro nome a um segredo. A mensagem indica `[build].exclude`.
-- **`[build].exclude` aceita caminhos, não padrões com `*`.** `*`, `..` e caminho absoluto dão erro ao ler o `canivete.toml`, para ninguém achar que excluiu o que não excluiu.
+- **`[build].exclude` aceita caminhos, não padrões com `*`.** `*`, `..` e caminho absoluto dão erro ao ler o `solobin.toml`, para ninguém achar que excluiu o que não excluiu.
 - **Nomes de segredo são comparados sem diferenciar maiúsculas**, porque no macOS `.ENV` funciona como `.env`.
 - **A pasta de dados dentro do projeto fica fora do pacote.** Quem testa o executável ali mesmo levaria banco e sessões no próximo `build`. Outros executáveis antigos que estejam no projeto entram: use `[build].exclude`.
-- **`CANIVETE_CACHE` precisa ser absoluto**, porque o executável troca de pasta ao iniciar.
-- **Em `/tmp/canivete-<uid>`, só vale pasta do próprio usuário e fechada aos outros.** Sem isso, outro usuário da máquina poria ali o código que vamos executar.
-- **`CANIVETE_DATA` é sempre definida pelo runtime**, também no projeto (`storage/`), e `storage_path()` lê dela. Relativa, parte da pasta do executável; `--data` relativo parte de onde o comando foi chamado. Fora de um executável empacotado, `--data` é erro.
+- **`SOLOBIN_CACHE` precisa ser absoluto**, porque o executável troca de pasta ao iniciar.
+- **Em `/tmp/solobin-<uid>`, só vale pasta do próprio usuário e fechada aos outros.** Sem isso, outro usuário da máquina poria ali o código que vamos executar.
+- **`SOLOBIN_DATA` é sempre definida pelo runtime**, também no projeto (`storage/`), e `storage_path()` lê dela. Relativa, parte da pasta do executável; `--data` relativo parte de onde o comando foi chamado. Fora de um executável empacotado, `--data` é erro.
 - **`LARAVEL_STORAGE_PATH` e `DB_DATABASE` do usuário vencem.** O primeiro relativo é erro; o segundo relativo dá aviso, porque os dois apontariam para a pasta do código, que o próximo `build` troca.
-- **As extensões conferidas são as do projeto e as dos pacotes instalados**, fora os de desenvolvimento. Polyfill de extensão que já existe no PHP não conta, nem o que ele pede: `symfony/polyfill-mbstring` exige `iconv`, e sem essa regra o Laravel seria recusado. O `canivete check` também confere.
+- **As extensões conferidas são as do projeto e as dos pacotes instalados**, fora os de desenvolvimento. Polyfill de extensão que já existe no PHP não conta, nem o que ele pede: `symfony/polyfill-mbstring` exige `iconv`, e sem essa regra o Laravel seria recusado. O `solobin check` também confere.
 - **Com `--stub` a conferência de extensões é pulada, com aviso.** O PHP que vai rodar é o do outro arquivo, que não executa aqui.
 - **O runtime de `--stub` é validado antes de receber o pacote** (`src/target.rs`): a `libsui` entra em panic com arquivo cortado e aceitaria um que já tem aplicação dentro.
 - **`licenses/crates.txt`**, refeito por `scripts/licencas-crates.sh`, reúne a licença das crates que entram no executável de macOS e de Linux.
@@ -272,11 +272,11 @@ Os três casos foram reproduzidos por teste antes da correção.
 
 - **Duas instalações do mesmo executável dividiam a pasta do código.** Depois de um `artisan optimize` em produção, homologação lia dali a chave, as senhas e o banco de produção, e um `migrate:fresh` apagava os dados errados. A chave da pasta extraída agora inclui o caminho do executável e o da pasta de dados. Preferido a `APP_CONFIG_CACHE` porque isola tudo que é gravado em `bootstrap/cache`, inclusive rotas, eventos e o que os pacotes guardam lá. Custa uma cópia do código por instalação.
 - **O navegador ficava com CSS e JS antigos depois da troca do executável.** O `ETag` sai da data e do tamanho, e a data dentro do pacote é sempre a mesma. O arquivo extraído fica com a data da extração, então o `ETag` muda a cada versão e o pacote continua reproduzível. Os estáticos saem com `Cache-Control: no-cache` e sem `Last-Modified`, e `If-Modified-Since` é ignorado: ao voltar para um executável antigo, a data andaria para trás.
-- **A pasta de dados entrava no pacote quando o executável já tinha saído do projeto.** O runtime deixa `.canivete-dados` na pasta de dados e o `build` pula toda pasta com essa marca. Excluir qualquer nome terminado em `-dados` tiraria pastas da aplicação, como `views/meus-dados`. Com a marca na raiz do projeto (`--data .`), o `build` recusa, porque não há como separar.
+- **A pasta de dados entrava no pacote quando o executável já tinha saído do projeto.** O runtime deixa `.solobin-dados` na pasta de dados e o `build` pula toda pasta com essa marca. Excluir qualquer nome terminado em `-dados` tiraria pastas da aplicação, como `views/meus-dados`. Com a marca na raiz do projeto (`--data .`), o `build` recusa, porque não há como separar.
 
 ### Limites conhecidos
 
-- O nome do executável decide a pasta de dados. Renomeou ou mudou de pasta, defina `CANIVETE_DATA`; o `serve` mostra a que está em uso.
+- O nome do executável decide a pasta de dados. Renomeou ou mudou de pasta, defina `SOLOBIN_DATA`; o `serve` mostra a que está em uso.
 - O cache não é limpo: cada `build` deixa uma pasta por instalação.
 - Com vários servidores atrás de um balanceador, cada um tem o seu `ETag` para o mesmo arquivo de `public/`: o navegador pode baixar de novo o que já tinha, nunca ficar com o antigo.
 - Arquivo de `public/` baixado pela metade e retomado depois da troca do executável mistura as duas versões. O `tower-http` 0.7.1 ignora `If-Range` e responde 206 com o arquivo novo (reproduzido com `curl`).
@@ -287,14 +287,12 @@ Os três casos foram reproduzidos por teste antes da correção.
 ## T8: repositório e página (23/12/2026)
 
 - **Fonte dos títulos: Lilex Bold (SIL OFL).** O padrão de design pede fonte própria em WOFF2 no repositório, o que substitui o "sem fonte externa" da arquitetura; nenhum pedido sai da página. O TTF já estava na máquina e foi convertido para WOFF2 com o Brotli do Node, sem baixar nada.
-- **As lâminas do canivete são os destinos:** macOS, Linux e `--stub`, cada uma dizendo como se gera. Windows e Android ficam de fora por não existirem.
 - **Vídeo sem `script`.** `scripts/gravar.mjs` roda os comandos de verdade, guarda a saída e desenha cada passo no Chrome sem janela, controlado por pipe, sem abrir porta. Precisa de Node 22 ou mais novo.
 - **O CI usa `prova.sh todos` no PHP padrão**, que deixa de fora só o teste `laravel` (ver "Correções da validação final"). O job do completo roda `e2e`, `sapi` e `laravel`.
 - **`pages.yml`** publica `site/` com o envio e a publicação em jobs separados.
 - **Os documentos apontam a fila da máquina por caminho relativo** (`../programa/bin/vez`). Os commits antigos de `docs/plano.md` ainda trazem o caminho da pasta pessoal; o histórico não foi reescrito.
 - **Não testado:** os workflows (só o YAML foi lido), a página publicada e um leitor de tela.
-- **`serve` e `dev` criam `storage/` no projeto.** O trecho de worker da página quebrava em projeto novo: o runtime define `storage_path()`, mas só criava a pasta no executável. Se não der para criar (projeto só de leitura), o servidor avisa no log e sobe assim mesmo; `canivete run` continua sem criar pasta. `tests/fundo.rs` cola o trecho da própria página em um `canivete new`.
-- **A lâmina dos títulos só cresce, não gira.** A animação segue a rolagem e pode parar em qualquer quadro; girando, ela ficava parada sobre o título. `scripts/conferir-laminas.mjs` rola a página em 375, 768 e 1440 px, nos dois temas, e roda no `conferir-repo.sh --midia`.
+- **`serve` e `dev` criam `storage/` no projeto.** O trecho de worker da página quebrava em projeto novo: o runtime define `storage_path()`, mas só criava a pasta no executável. Se não der para criar (projeto só de leitura), o servidor avisa no log e sobe assim mesmo; `solobin run` continua sem criar pasta. `tests/fundo.rs` cola o trecho da própria página em um `solobin new`.
 
 ## T9: QA (23/12/2026)
 
@@ -314,5 +312,16 @@ Os três casos foram reproduzidos por teste antes da correção.
 - **A primeira extração avisa no stderr, em qualquer comando do executável.** O stdout de `./loja run` continua só do script.
 - **Uma extração por vez no cache, com trava na própria pasta.** Com a trava, `<pasta>.tmp-*` só pode ser sobra de quem foi morto, e a próxima execução a apaga. Olhar se o PID existe erraria entre contêineres que dividem o cache. Só sai a sobra da mesma versão e instalação. Se o sistema de arquivos não aceita trava, vale o comportamento antigo.
 - **O vídeo sai de um `bash` só.** `scripts/gravar.mjs` manda ao `bash` a mesma variável que desenha, e para se um comando falhar. A única linha fora do vídeo encerra o servidor depois do fim.
-- **As barras de `parallel()` dividem uma linha do tempo**, então a proporção é a dos números em qualquer ponto da rolagem; `scripts/conferir-laminas.mjs` confere.
+- **As barras de `parallel()` dividem uma linha do tempo**, então a proporção é a dos números em qualquer ponto da rolagem; `scripts/conferir-pagina.mjs` confere.
 - **O título deixou de prometer metade do tempo.** Os 83 e 42 ms não se repetiram. Medido de novo com o binário de release e a carga do Mac entre 9 e 35: oito séries de 7 pedidos, medianas de 214 a 246 ms em série e de 117 a 151 ms com `parallel()`. A página mostra a mediana das oito, 227 e 137 ms.
+
+## Troca de nome para solobin (23/12/2026)
+
+O dono não gostou do nome anterior e pediu a troca em tudo. O nome é sempre em minúsculas, inclusive em título e em começo de frase. A exceção é o código, onde a linguagem pede outra forma: `Solobin\` no PHP e `SOLOBIN_*` nas variáveis.
+
+- **Sem compatibilidade com o nome anterior.** Não houve versão distribuída: namespace, funções nativas, `solobin.toml`, variáveis, seção do executável, marca do pacote (`SOLO1`), cache e marca da pasta de dados mudaram sem apelido. Executável gerado antes continua rodando sozinho, mas não divide cache com os novos.
+- **O prefixo das funções em C passou de duas letras do nome antigo para `sb_`.**
+- **`.php/minimo` é recompilado quando a pasta do projeto muda de lugar.** O `php-config` dele grava o caminho absoluto, e o `build.rs` quebraria apontando para a pasta antiga. O caminho entrou no `.pronto`. O `php-config` do completo já é relativo, então ele não foi recompilado.
+- **O desenho da página é outro** (`arquitetura.md`, "Página e direção visual"). As telas de exemplo e de erro mantêm a composição e trocam o fundo claro, de creme para cinza frio.
+- **O botão da abertura encaixa o desenho, não roda nada.** Por isso se chama "Montar"; a saída mostrada é a da sessão gravada no vídeo.
+- **O endereço do `git remote` local não foi trocado**: depende de renomear o repositório no GitHub, que é do dono.
