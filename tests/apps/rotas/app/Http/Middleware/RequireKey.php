@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
-use Canivete\Request;
-use Canivete\Response;
 use Closure;
+use Solobin\Request;
+use Solobin\Response;
 
 final class RequireKey
 {

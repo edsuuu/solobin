@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 /// Depois do prazo, a marca é refeita até a execução terminar: uma função de encerramento também pode travar.
 const INSIST: Duration = Duration::from_secs(1);
 
-/// Espelho de `cv_thread` em `shim.h`.
+/// Espelho de `sb_thread` em `shim.h`.
 #[repr(C)]
 #[derive(Clone, Copy, PartialEq)]
 pub struct Interrupter {
@@ -23,17 +23,17 @@ pub struct Interrupter {
 unsafe impl Send for Interrupter {}
 
 unsafe extern "C" {
-    fn cv_interrupt(thread: *const Interrupter);
+    fn sb_interrupt(thread: *const Interrupter);
 }
 
 impl Interrupter {
     /// Aborta o que a thread estiver executando, na próxima instrução do PHP.
     ///
     /// # Safety
-    /// A thread do PHP dona dos ponteiros ainda não chamou `cv_thread_detach`.
+    /// A thread do PHP dona dos ponteiros ainda não chamou `sb_thread_detach`.
     pub unsafe fn interrupt(&self) {
         // SAFETY: garantido por quem chama.
-        unsafe { cv_interrupt(self) };
+        unsafe { sb_interrupt(self) };
     }
 }
 
@@ -69,7 +69,7 @@ pub fn arm(thread: Interrupter, seconds: i64) {
     }
 }
 
-/// Quando retorna, o vigia não marca mais a thread; uma marca já feita ainda precisa de `cv_clear_interrupt`.
+/// Quando retorna, o vigia não marca mais a thread; uma marca já feita ainda precisa de `sb_clear_interrupt`.
 pub fn disarm(thread: Interrupter) {
     watched().retain(|entry| entry.thread != thread);
 }
@@ -84,7 +84,7 @@ fn watch() {
     loop {
         let now = Instant::now();
         for entry in watched.iter_mut().filter(|entry| entry.deadline <= now) {
-            // SAFETY: a thread sai da lista antes do `cv_thread_detach`, e a lista está travada.
+            // SAFETY: a thread sai da lista antes do `sb_thread_detach`, e a lista está travada.
             unsafe { entry.thread.interrupt() };
             entry.deadline = now + INSIST;
         }

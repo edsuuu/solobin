@@ -10,7 +10,7 @@ use crate::{Result, log};
 /// `stub`: runtime de outro sistema que recebe o projeto no lugar deste executável.
 pub fn run(output: Option<PathBuf>, stub: Option<PathBuf>) -> Result<()> {
     if Bundle::open()?.is_some() {
-        return Err("este executável já tem uma aplicação dentro; rode o build com o canivete original".into());
+        return Err("este executável já tem uma aplicação dentro; rode o build com o solobin original".into());
     }
     let project = env::current_dir()?;
     let config = Config::load(&project)?;
@@ -39,7 +39,7 @@ pub fn run(output: Option<PathBuf>, stub: Option<PathBuf>) -> Result<()> {
         built.left_out.iter().for_each(|path| println!("  {}", path.display()));
     }
     if stub.is_some() {
-        log::line(format_args!("canivete: as extensões do PHP em {} não foram conferidas", runtime.display()));
+        log::line(format_args!("solobin: as extensões do PHP em {} não foram conferidas", runtime.display()));
     }
 
     Ok(())

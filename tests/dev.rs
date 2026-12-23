@@ -1,15 +1,15 @@
-//! `canivete dev`: o código novo vale no pedido seguinte e o erro aparece na tela.
+//! `solobin dev`: o código novo vale no pedido seguinte e o erro aparece na tela.
 
 mod comum;
 
 use std::fs;
 
-use comum::{Server, TempFolder, app, canivete, port};
+use comum::{Server, TempFolder, app, port, solobin};
 
 const PORT: u16 = 4233;
 
 fn start(folder: &TempFolder, command: &str) -> Server {
-    Server::start(&canivete(), folder.path(), &[command], port(PORT)).unwrap()
+    Server::start(&solobin(), folder.path(), &[command], port(PORT)).unwrap()
 }
 
 fn write(folder: &TempFolder, file: &str, content: &str) {
@@ -19,7 +19,7 @@ fn write(folder: &TempFolder, file: &str, content: &str) {
 }
 
 fn route(body: &str) -> String {
-    format!("<?php\n\nCanivete\\Route::get('/', function () {{\n    {body}\n}});\n")
+    format!("<?php\n\nSolobin\\Route::get('/', function () {{\n    {body}\n}});\n")
 }
 
 fn assert_shows(server: &mut Server, parts: &[&str]) {

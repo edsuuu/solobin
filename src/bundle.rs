@@ -1,4 +1,4 @@
-//! Pacote dentro do executável: `CNVT1` + SHA-256 do tar.gz + tamanho (u64 LE) + tar.gz.
+//! Pacote dentro do executável: `SOLO1` + SHA-256 do tar.gz + tamanho (u64 LE) + tar.gz.
 
 use std::env;
 use std::ffi::{OsStr, OsString};
@@ -16,12 +16,12 @@ use sha2::{Digest, Sha256};
 
 use crate::{Result, log, target};
 
-const SECTION: &str = "__canivete";
-const MAGIC: &[u8; 5] = b"CNVT1";
+const SECTION: &str = "__solobin";
+const MAGIC: &[u8; 5] = b"SOLO1";
 const HEADER_LENGTH: usize = 5 + 32 + 8;
 const DATA_SUFFIX: &str = "-dados";
 /// Arquivo vazio que o runtime deixa na pasta de dados, para um `build` reconhecê-la em qualquer lugar.
-pub const DATA_MARKER: &str = ".canivete-dados";
+pub const DATA_MARKER: &str = ".solobin-dados";
 
 static FRAMEWORK: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/php.tar"));
 
@@ -55,7 +55,7 @@ impl Bundle {
 
         let target = cache_entry(&name, &key.finalize().into())?;
         if !target.is_dir() {
-            log::line(format_args!("canivete: extraindo a aplicação em {}, só na primeira vez", target.display()));
+            log::line(format_args!("solobin: extraindo a aplicação em {}, só na primeira vez", target.display()));
         }
 
         extract(target, GzDecoder::new(self.archive))
@@ -111,7 +111,7 @@ fn extract(target: PathBuf, archive: impl Read) -> Result<PathBuf> {
         // A falha que importa é a da extração, relatada abaixo.
         let _ = fs::remove_dir_all(&temporary);
         return Err(format!(
-            "não consegui extrair em {}: {error}; CANIVETE_CACHE escolhe outra pasta",
+            "não consegui extrair em {}: {error}; SOLOBIN_CACHE escolhe outra pasta",
             target.display()
         )
         .into());
@@ -180,9 +180,9 @@ pub fn private_folder(path: &Path) -> io::Result<()> {
 fn cache_folder() -> Result<PathBuf> {
     // SAFETY: a chamada não tem pré-condição e nunca falha.
     let user = unsafe { libc::geteuid() };
-    let shared = PathBuf::from(format!("/tmp/canivete-{user}"));
+    let shared = PathBuf::from(format!("/tmp/solobin-{user}"));
     // Sem HOME, `home_dir` consulta o cadastro do usuário no sistema.
-    let folder = choose_cache(env::var_os("CANIVETE_CACHE"), env::home_dir(), &shared)?;
+    let folder = choose_cache(env::var_os("SOLOBIN_CACHE"), env::home_dir(), &shared)?;
     if folder == shared {
         private_folder(&shared)?;
         ensure_private(&shared, user)?;
@@ -191,16 +191,16 @@ fn cache_folder() -> Result<PathBuf> {
     Ok(folder)
 }
 
-/// `CANIVETE_CACHE`, a pasta do usuário ou, para quem não tem nenhuma, `shared`.
+/// `SOLOBIN_CACHE`, a pasta do usuário ou, para quem não tem nenhuma, `shared`.
 fn choose_cache(variable: Option<OsString>, home: Option<PathBuf>, shared: &Path) -> Result<PathBuf> {
     if let Some(folder) = variable.filter(|folder| !folder.is_empty()).map(PathBuf::from) {
         // Relativo, mudaria no meio do caminho: o executável troca de pasta ao iniciar.
         if folder.is_relative() {
-            return Err(format!("CANIVETE_CACHE precisa ser um caminho absoluto: {}", folder.display()).into());
+            return Err(format!("SOLOBIN_CACHE precisa ser um caminho absoluto: {}", folder.display()).into());
         }
         return Ok(folder);
     }
-    let folder = if cfg!(target_os = "macos") { "Library/Caches/canivete" } else { ".cache/canivete" };
+    let folder = if cfg!(target_os = "macos") { "Library/Caches/solobin" } else { ".cache/solobin" };
 
     Ok(home.filter(|home| home.is_absolute()).map_or_else(|| shared.to_owned(), |home| home.join(folder)))
 }
@@ -209,7 +209,7 @@ fn choose_cache(variable: Option<OsString>, home: Option<PathBuf>, shared: &Path
 fn ensure_private(folder: &Path, user: u32) -> Result<()> {
     let found = fs::symlink_metadata(folder)?;
     if !found.is_dir() || found.uid() != user || found.mode() & 0o077 != 0 {
-        return Err(format!("{} não é só deste usuário; defina CANIVETE_CACHE", folder.display()).into());
+        return Err(format!("{} não é só deste usuário; defina SOLOBIN_CACHE", folder.display()).into());
     }
 
     Ok(())
@@ -370,7 +370,7 @@ fn is_storage_link(relative: &Path, path: &Path) -> bool {
     relative == Path::new("public/storage") && fs::read_link(path).is_ok_and(|to| to.ends_with("storage/app/public"))
 }
 
-/// Grava em `target` o projeto que `canivete new` entrega.
+/// Grava em `target` o projeto que `solobin new` entrega.
 pub fn write_template(target: &Path) -> Result<()> {
     static TEMPLATE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/templates-novo.tar"));
     match fs::create_dir(target) {
@@ -396,7 +396,7 @@ fn ignored_output(name: &[u8]) -> Vec<u8> {
         }
         escaped.push(*byte);
     }
-    let comment = "# O executável do canivete build e os dados dele. Uma pasta com o mesmo nome continua no Git.";
+    let comment = "# O executável do solobin build e os dados dele. Uma pasta com o mesmo nome continua no Git.";
 
     [comment.as_bytes(), b"\n/", &escaped, b"\n!/", &escaped, b"/\n/", &escaped, DATA_SUFFIX.as_bytes(), b"/\n"]
         .concat()
@@ -407,7 +407,7 @@ mod tests {
     use super::*;
 
     fn temporary_folder() -> PathBuf {
-        let output = process::Command::new("mktemp").args(["-d", "/tmp/canivete-XXXXXX"]).output().unwrap();
+        let output = process::Command::new("mktemp").args(["-d", "/tmp/solobin-XXXXXX"]).output().unwrap();
 
         String::from_utf8(output.stdout).unwrap().trim().into()
     }
@@ -436,13 +436,12 @@ mod tests {
 
     #[test]
     fn cache_is_chosen_without_touching_the_disk() {
-        let shared = Path::new("/tmp/canivete-501");
+        let shared = Path::new("/tmp/solobin-501");
         let choose = |variable: Option<&str>, home: Option<&str>| {
             choose_cache(variable.map(OsString::from), home.map(PathBuf::from), shared)
                 .map_err(|error| error.to_string())
         };
-        let personal =
-            if cfg!(target_os = "macos") { "/casa/Library/Caches/canivete" } else { "/casa/.cache/canivete" };
+        let personal = if cfg!(target_os = "macos") { "/casa/Library/Caches/solobin" } else { "/casa/.cache/solobin" };
 
         assert_eq!(choose(Some("/cache"), Some("/casa")), Ok("/cache".into()));
         assert_eq!(choose(Some(""), Some("/casa")), Ok(personal.into()));
@@ -497,7 +496,7 @@ mod tests {
 
     #[test]
     fn damaged_section_is_an_error() {
-        assert!(parse(b"CNVT1").is_err());
+        assert!(parse(b"SOLO1").is_err());
         assert!(parse(&[0; 64]).is_err());
     }
 }

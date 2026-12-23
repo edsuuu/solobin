@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Confere o PHP completo: canivete run scripts/conferir-completo.php
+// Confere o PHP completo: solobin run scripts/conferir-completo.php
 function check(bool $passed, string $what): void
 {
     if (! $passed) {

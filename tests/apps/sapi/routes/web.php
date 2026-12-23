@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Canivete\Route;
+use Solobin\Route;
 
 foreach (require __DIR__ . '/../cases.php' as $uri => $action) {
     Route::get($uri, $action);

@@ -40,5 +40,5 @@ if (empty($missing)) {
 
 $names = implode(', ', array_map(static fn (string $name) => substr($name, 4), $missing));
 fwrite(STDERR, "O projeto pede extensões que este PHP não tem: $names" . PHP_EOL);
-fwrite(STDERR, 'Compile o canivete com o PHP de scripts/php-completo.sh; docs/php.md tem a lista.' . PHP_EOL);
+fwrite(STDERR, 'Compile o solobin com o PHP de scripts/php-completo.sh; docs/php.md tem a lista.' . PHP_EOL);
 exit(1);

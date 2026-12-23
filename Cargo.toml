@@ -1,5 +1,5 @@
 [package]
-name = "canivete"
+name = "solobin"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.97.1"
@@ -26,7 +26,7 @@ tower-http = { version = "=0.7.1", features = ["fs"] }
 cc = "=1.15.0"
 tar = { version = "=0.4.47", default-features = false }
 
-# Cada `canivete build` comprime e soma dezenas de MB: com isto o teste `pacote` caiu de 74 s para 17 s.
+# Cada `solobin build` comprime e soma dezenas de MB: com isto o teste `pacote` caiu de 74 s para 17 s.
 [profile.dev.package]
 miniz_oxide.opt-level = 3
 sha2.opt-level = 3

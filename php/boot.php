@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-define('Canivete\BASE_PATH', getcwd());
+define('Solobin\BASE_PATH', getcwd());
 
 require __DIR__ . '/Request.php';
 require __DIR__ . '/Response.php';
@@ -30,14 +30,14 @@ set_error_handler(static function (int $severity, string $message, string $file,
 });
 
 // Depois dos ajudantes: os do illuminate/support só se declaram quando o nome está livre.
-if (is_file(Canivete\BASE_PATH . '/vendor/autoload.php')) {
-    require Canivete\BASE_PATH . '/vendor/autoload.php';
+if (is_file(Solobin\BASE_PATH . '/vendor/autoload.php')) {
+    require Solobin\BASE_PATH . '/vendor/autoload.php';
 }
 
 // O Composer vem antes: a serializable-closure que a aplicação instalou vence a embutida.
 spl_autoload_register(static function (string $class): void {
     $folders = [
-        'App\\' => Canivete\BASE_PATH . '/app/',
+        'App\\' => Solobin\BASE_PATH . '/app/',
         'Laravel\\SerializableClosure\\' => __DIR__ . '/vendor/serializable-closure/src/',
     ];
     foreach ($folders as $prefix => $folder) {

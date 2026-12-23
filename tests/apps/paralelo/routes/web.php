@@ -8,9 +8,9 @@ use App\CaixaLacrada;
 use App\CaixaTexto;
 use App\EstoqueVazio;
 use App\Relatorio;
-use Canivete\Request;
-use Canivete\Route;
 use Laravel\SerializableClosure\SerializableClosure;
+use Solobin\Request;
+use Solobin\Route;
 
 Route::post('/relatorio', function (Request $request) {
     [$vendas, $estoque] = parallel([

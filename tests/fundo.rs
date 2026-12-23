@@ -7,12 +7,12 @@ use std::path::Path;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use comum::{Server, TempFolder, app, canivete, command, get, port, text};
+use comum::{Server, TempFolder, app, command, get, port, solobin, text};
 
 const PORT: u16 = 4236;
 
 fn serve(folder: &TempFolder) -> Server {
-    Server::start_with(&canivete(), folder.path(), &["serve"], port(PORT), &[("LOJA", "centro")]).unwrap()
+    Server::start_with(&solobin(), folder.path(), &["serve"], port(PORT), &[("LOJA", "centro")]).unwrap()
 }
 
 fn worker(script: &str) -> String {
@@ -46,7 +46,7 @@ fn stop_signal_lets_the_worker_and_the_request_finish() {
     let folder = app("paralelo", &format!("{}threads = 2\n", worker("fila.php")));
     fs::write(
         folder.path().join("routes/web.php"),
-        "<?php Canivete\\Route::get('/', function () { usleep(700_000); return 'terminou'; });",
+        "<?php Solobin\\Route::get('/', function () { usleep(700_000); return 'terminou'; });",
     )
     .unwrap();
     let mut server = serve(&folder);
@@ -123,7 +123,7 @@ fn missing_script_stops_the_start_with_its_name() {
     let cache = TempFolder::new();
     let port = port(PORT).to_string();
 
-    let output = command(&canivete(), folder.path(), &cache).args(["serve", "--port", &port]).output().unwrap();
+    let output = command(&solobin(), folder.path(), &cache).args(["serve", "--port", &port]).output().unwrap();
 
     assert_eq!(output.status.code(), Some(1));
     assert!(text(&output).contains("workers/nenhum.php"), "{}", text(&output));
@@ -134,7 +134,7 @@ fn missing_script_stops_the_start_with_its_name() {
 fn worker_shown_on_the_page_runs_in_a_new_project() {
     let folder = TempFolder::new();
     let cache = TempFolder::new();
-    let output = command(&canivete(), folder.path(), &cache).args(["new", "loja"]).output().unwrap();
+    let output = command(&solobin(), folder.path(), &cache).args(["new", "loja"]).output().unwrap();
     assert!(output.status.success(), "{}", text(&output));
     let project = folder.path().join("loja");
     let page = include_str!("../site/index.html");
@@ -142,11 +142,11 @@ fn worker_shown_on_the_page_runs_in_a_new_project() {
     let script = rest.split_once("</code>").unwrap().0.replace("&lt;", "<").replace("&gt;", ">");
     fs::create_dir_all(project.join("workers")).unwrap();
     fs::write(project.join("workers/batimento.php"), script).unwrap();
-    let config = fs::read_to_string(project.join("canivete.toml")).unwrap();
+    let config = fs::read_to_string(project.join("solobin.toml")).unwrap();
     let declared = "\n[[worker]]\nname = \"batimento\"\nscript = \"workers/batimento.php\"\n";
-    fs::write(project.join("canivete.toml"), config + declared).unwrap();
+    fs::write(project.join("solobin.toml"), config + declared).unwrap();
 
-    let _server = Server::start(&canivete(), &project, &["serve"], port(PORT)).unwrap();
+    let _server = Server::start(&solobin(), &project, &["serve"], port(PORT)).unwrap();
 
     wait_for(&project.join("storage/batimento.txt"), |time| time.parse::<u64>().is_ok());
 }

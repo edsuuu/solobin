@@ -20,7 +20,7 @@ pub fn run(script: &Path, arguments: Vec<OsString>) -> Result<u8> {
 
 pub fn version() -> Result<u8> {
     let script = bundle::framework()?.join("version.php");
-    println!("Canivete {}", env!("CARGO_PKG_VERSION"));
+    println!("solobin {}", env!("CARGO_PKG_VERSION"));
 
     execute(&Config::default(), &script, Vec::new())
 }

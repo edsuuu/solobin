@@ -15,7 +15,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     let mut shim = cc::Build::new();
     shim.file("src/php/shim.c")
-        .define("CANIVETE_VERSION", format!("\"{}\"", env::var("CARGO_PKG_VERSION")?).as_str())
+        .define("SOLOBIN_VERSION", format!("\"{}\"", env::var("CARGO_PKG_VERSION")?).as_str())
         .flag_if_supported("-Wno-unused-parameter");
     for include in php_config(&php, "--includes")? {
         shim.flag(include);
@@ -26,7 +26,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("cargo:rustc-link-lib=static=php");
     link_system_libraries(&php)?;
     if env::var("CARGO_CFG_TARGET_OS")? == "macos" {
-        // Lugar para o comando que a libsui acrescenta: sem ele, `canivete build` escreve sobre o código.
+        // Lugar para o comando que a libsui acrescenta: sem ele, `solobin build` escreve sobre o código.
         println!("cargo:rustc-link-arg-bins=-Wl,-headerpad,0x1000");
     }
 

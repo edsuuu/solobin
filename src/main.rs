@@ -24,7 +24,7 @@ use crate::bundle::Bundle;
 type Result<T> = std::result::Result<T, Box<dyn Error + Send + Sync>>;
 
 const HELP: &str = "\
-Uso: canivete <comando>
+Uso: solobin <comando>
 
   new <nome>                 cria um projeto
   serve [--port N]           serve o projeto da pasta atual
@@ -32,7 +32,7 @@ Uso: canivete <comando>
   run <arquivo.php> [args]   roda um script
   check                      confere a sintaxe dos .php do projeto e as extensões que ele pede
   build [-o arquivo]         gera um executável com o projeto dentro
-        [--stub runtime]     usa o canivete de outro sistema no lugar deste
+        [--stub runtime]     usa o solobin de outro sistema no lugar deste
   version                    mostra as versões e as extensões do PHP
   licenses                   mostra as licenças do que vai dentro do executável
 
@@ -43,7 +43,7 @@ fn main() -> ExitCode {
     match run() {
         Ok(status) => ExitCode::from(status),
         Err(error) => {
-            log::line(format_args!("canivete: {error}"));
+            log::line(format_args!("solobin: {error}"));
             ExitCode::FAILURE
         }
     }

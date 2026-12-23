@@ -1,4 +1,4 @@
-//! `canivete.toml`, com padrões. Chave desconhecida é erro.
+//! `solobin.toml`, com padrões. Chave desconhecida é erro.
 
 use std::collections::BTreeMap;
 use std::fmt::Write;
@@ -155,7 +155,7 @@ impl Default for PhpConfig {
 
 impl Config {
     pub fn load(root: &Path) -> Result<Config> {
-        let path = root.join("canivete.toml");
+        let path = root.join("solobin.toml");
         let text = match fs::read_to_string(&path) {
             Ok(text) => text,
             Err(error) if error.kind() == ErrorKind::NotFound => return Ok(Config::default()),

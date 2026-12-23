@@ -107,7 +107,7 @@ pub async fn serve(
         let (stream, remote) = match accepted {
             Ok(accepted) => accepted,
             Err(error) => {
-                log::line(format_args!("canivete: conexão não aceita: {error}"));
+                log::line(format_args!("solobin: conexão não aceita: {error}"));
                 tokio::time::sleep(ACCEPT_RETRY).await;
                 continue;
             }
@@ -192,7 +192,7 @@ async fn handle(
     Ok(match receiver.await {
         Ok(Outcome::Done(reply)) => into_response(reply),
         Ok(Outcome::TimedOut) => {
-            log::line(format_args!("canivete: 504 em {} {}: passou de request_timeout", parts.method, parts.uri));
+            log::line(format_args!("solobin: 504 em {} {}: passou de request_timeout", parts.method, parts.uri));
             message(StatusCode::GATEWAY_TIMEOUT, "Tempo esgotado")
         }
         Ok(Outcome::Busy) => busy(),
@@ -314,7 +314,7 @@ async fn static_file(file: &Path, mut parts: Parts) -> Response<Body> {
             response.map(BodyExt::boxed_unsync)
         }
         Err(error) => {
-            log::line(format_args!("canivete: não consegui ler {}: {error}", file.display()));
+            log::line(format_args!("solobin: não consegui ler {}: {error}", file.display()));
             message(StatusCode::INTERNAL_SERVER_ERROR, "Erro interno")
         }
     }
@@ -345,14 +345,14 @@ fn join_headers(headers: &HeaderMap) -> Vec<(String, Vec<u8>)> {
 
 fn into_response(reply: Reply) -> Response<Body> {
     let Ok(status) = StatusCode::from_u16(reply.status) else {
-        log::line(format_args!("canivete: a aplicação devolveu o status inválido {}", reply.status));
+        log::line(format_args!("solobin: a aplicação devolveu o status inválido {}", reply.status));
         return message(StatusCode::INTERNAL_SERVER_ERROR, "Erro interno");
     };
     let mut response = Response::new(full(reply.body));
     *response.status_mut() = status;
     for (name, value) in reply.headers {
         let (Ok(name), Ok(value)) = (HeaderName::from_bytes(name.as_bytes()), HeaderValue::from_bytes(&value)) else {
-            log::line(format_args!("canivete: cabeçalho inválido descartado: {name}"));
+            log::line(format_args!("solobin: cabeçalho inválido descartado: {name}"));
             continue;
         };
         // O tamanho e a conexão são do servidor: um valor errado da aplicação corromperia a resposta.

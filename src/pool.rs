@@ -343,7 +343,7 @@ impl Pool {
         state.pending.push_back(Pending { job, on_done: Box::new(on_done), deadline });
         shared.ready.notify_one();
         if lazy && let Err(error) = shared.fill(&mut state) {
-            log::line(format_args!("canivete: não consegui criar uma thread: {error}"));
+            log::line(format_args!("solobin: não consegui criar uma thread: {error}"));
         }
 
         Ok(())
@@ -433,7 +433,7 @@ fn supervise(shared: &Arc<Shared>, thread: usize) {
         let started = Instant::now();
         let exit = runner.run(&inbox);
         if let Exit::Crashed(reason) = &exit {
-            log::line(format_args!("canivete: worker reiniciado: {reason}"));
+            log::line(format_args!("solobin: worker reiniciado: {reason}"));
         }
 
         let mut state = shared.lock();
@@ -514,14 +514,14 @@ fn watch(shared: &Arc<Shared>) {
         }
 
         if let Err(error) = shared.fill(&mut state) {
-            log::line(format_args!("canivete: não consegui criar uma thread: {error}"));
+            log::line(format_args!("solobin: não consegui criar uma thread: {error}"));
             next = earliest(next, now.checked_add(RESTART_MIN));
         }
         if newly_stuck {
             let stuck = state.stuck();
             if stuck > shared.config.max_stuck && !state.limit_logged {
                 log::line(format_args!(
-                    "canivete: teto de {} threads presas; nenhuma outra será criada",
+                    "solobin: teto de {} threads presas; nenhuma outra será criada",
                     shared.config.max_stuck
                 ));
                 state.limit_logged = true;

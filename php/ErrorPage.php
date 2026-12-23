@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Canivete;
+namespace Solobin;
 
 use Throwable;
 
@@ -35,14 +35,14 @@ final class ErrorPage
 <title>$type</title>
 <style>
 :root { color-scheme: dark light; --fundo: #14171A; --superficie: #1D2227; --borda: #3A434B; --texto: #E9EDF0;
-  --suave: #A3AEB7; --destaque: #FF6B78; --cabo: #C81E3A;
+  --suave: #A3AEB7; --destaque: #FF6B78; --vermelho: #C81E3A;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; }
 @media (prefers-color-scheme: light) {
-  :root { --fundo: #F6F4EF; --superficie: #FFFFFF; --borda: #C9CED3; --texto: #1A1D20; --suave: #4A545C;
-    --destaque: #B3152F; --cabo: #B3152F; }
+  :root { --fundo: #F1F3F5; --superficie: #FFFFFF; --borda: #C9CED3; --texto: #1A1D20; --suave: #4A545C;
+    --destaque: #B3152F; --vermelho: #B3152F; }
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--fundo); color: var(--texto); border-top: 8px solid var(--cabo);
+body { margin: 0; background: var(--fundo); color: var(--texto); border-top: 8px solid var(--vermelho);
   font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 main { max-width: 72rem; margin: 0 auto; padding: 48px 16px; overflow-wrap: anywhere; }
 .type { margin: 0; color: var(--destaque); font-family: var(--mono); font-size: .875rem; }

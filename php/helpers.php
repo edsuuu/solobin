@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Canivete\HttpException;
-use Canivete\Parallel;
-use Canivete\Response;
-use Canivete\Route;
+use Solobin\HttpException;
+use Solobin\Parallel;
+use Solobin\Response;
+use Solobin\Route;
 
 function response(string $body = '', int $status = 200, array $headers = []): Response
 {
@@ -32,7 +32,7 @@ function redirect(string $to, int $status = 302, array $headers = []): Response
  */
 function view(string $name, array $data = [], int $status = 200): Response
 {
-    $file = Canivete\BASE_PATH . '/views/' . strtr($name, '.', '/') . '.php';
+    $file = Solobin\BASE_PATH . '/views/' . strtr($name, '.', '/') . '.php';
     if (preg_match('#^[\w-]+([./][\w-]+)*$#D', $name) !== 1 || !is_file($file)) {
         throw new InvalidArgumentException("A view $name não existe");
     }
@@ -110,13 +110,13 @@ function config(string $key, mixed $default = null): mixed
     static $files = [];
 
     [$name, $rest] = explode('.', $key, 2) + [1 => null];
-    $file = Canivete\BASE_PATH . "/config/$name.php";
+    $file = Solobin\BASE_PATH . "/config/$name.php";
     if (preg_match('#^[\w-]+$#D', $name) !== 1 || !is_file($file)) {
         return $default;
     }
     $files[$name] ??= require $file;
 
-    return Canivete\data_get($files[$name], $rest, $default);
+    return Solobin\data_get($files[$name], $rest, $default);
 }
 
 /**
@@ -124,5 +124,5 @@ function config(string $key, mixed $default = null): mixed
  */
 function storage_path(string $path = ''): string
 {
-    return rtrim($_SERVER['CANIVETE_DATA'] . '/' . ltrim($path, '/'), '/');
+    return rtrim($_SERVER['SOLOBIN_DATA'] . '/' . ltrim($path, '/'), '/');
 }

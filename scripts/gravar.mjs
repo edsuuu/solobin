@@ -1,4 +1,4 @@
-// Uso (por scripts/gravar-demo.sh): node gravar.mjs <canivete> <pasta temporária>
+// Uso (por scripts/gravar-demo.sh): node gravar.mjs <solobin> <pasta temporária>
 // Manda cada linha do vídeo a um bash de verdade, guarda o que ele devolveu e desenha os passos no Chrome sem janela.
 import { execFileSync, spawn } from 'node:child_process'
 import { copyFileSync, cpSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs'
@@ -16,7 +16,7 @@ const servers = new Set()
 mkdirSync(join(work, 'bin'))
 mkdirSync(join(work, 'quadros'))
 mkdirSync(media, { recursive: true })
-symlinkSync(binary, join(work, 'bin/canivete'))
+symlinkSync(binary, join(work, 'bin/solobin'))
 const env = { PATH: `${join(work, 'bin')}:/usr/bin:/bin`, HOME: work }
 
 // Nada gravado pode mostrar a pasta temporária nem a pasta pessoal.
@@ -76,15 +76,15 @@ async function session() {
   }
 
   try {
-    await type('canivete new loja')
+    await type('solobin new loja')
     await type('cd loja')
-    await type(`canivete dev --port ${PORT} &`, { serves: true })
+    await type(`solobin dev --port ${PORT} &`, { serves: true })
     await type(`curl -s ${url}/`)
     await type('kill %1; wait')
-    await type('canivete build')
+    await type('solobin build')
     await type('mkdir ~/vazia && cp loja ~/vazia && cd ~/vazia && ls')
-    await type(`env -i CANIVETE_CACHE=~/cache ./loja --port ${PORT} &`, { serves: true })
-    await type(`curl -s ${url}/ola/Canivete | grep h1`)
+    await type(`env -i SOLOBIN_CACHE=~/cache ./loja --port ${PORT} &`, { serves: true })
+    await type(`curl -s ${url}/ola/solobin | grep h1`)
   } finally {
     // Fora do vídeo, que já acabou.
     shell.stdin.end('kill $(jobs -p); wait\n')
@@ -133,7 +133,7 @@ async function video(chrome) {
 async function pages(chrome) {
   const demo = join(work, 'demo')
   cpSync(join(root, 'examples/demo'), demo, { recursive: true, filter: (from) => !/\/(storage|\.env)$/.test(from) })
-  run('canivete build -o ../demo-bin', demo)
+  run('solobin build -o ../demo-bin', demo)
   const executable = join(work, 'demo-bin')
   const shot = async (args, path, file, height) => {
     const stop = await serve(executable, [...args, '--port', `${PORT}`], work)

@@ -5,7 +5,7 @@ mod comum;
 use std::fs;
 use std::os::unix::fs::symlink;
 
-use comum::{Server, TempFolder, app, canivete, port};
+use comum::{Server, TempFolder, app, port, solobin};
 
 const PORT: u16 = 4235;
 const SECRET: &str = "VALOR-SECRETO";
@@ -32,7 +32,7 @@ fn folder() -> TempFolder {
 }
 
 fn serve(folder: &TempFolder) -> Server {
-    Server::start(&canivete(), folder.path(), &["serve"], port(PORT)).unwrap()
+    Server::start(&solobin(), folder.path(), &["serve"], port(PORT)).unwrap()
 }
 
 #[test]
@@ -73,10 +73,10 @@ fn hidden_php_and_outside_files_are_never_delivered_nor_run() {
         "/fora.txt",
         "/raiz/.env",
         "/raiz/fora.txt",
-        "/raiz/canivete.toml",
-        "/../canivete.toml",
-        "/%2e%2e/canivete.toml",
-        "/css/..%2f..%2fcanivete.toml",
+        "/raiz/solobin.toml",
+        "/../solobin.toml",
+        "/%2e%2e/solobin.toml",
+        "/css/..%2f..%2fsolobin.toml",
         "/index.php",
     ] {
         for method in ["GET", "POST"] {

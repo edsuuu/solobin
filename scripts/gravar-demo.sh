@@ -5,7 +5,7 @@
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-binary=$root/target/$(basename "${PHP_ROOT:-.php/minimo}")/release/canivete
+binary=$root/target/$(basename "${PHP_ROOT:-.php/minimo}")/release/solobin
 if [ ! -x "$binary" ]; then
     echo "gravar-demo: não achei $binary; rode scripts/prova.sh release" >&2
     exit 1
@@ -13,7 +13,7 @@ fi
 
 temporary=/private/tmp
 [ -d "$temporary" ] || temporary=/tmp
-work=$(mktemp -d "$temporary/canivete-XXXXXX")
+work=$(mktemp -d "$temporary/solobin-XXXXXX")
 trap 'rm -rf "$work"' EXIT
 trap 'exit 1' INT TERM
 

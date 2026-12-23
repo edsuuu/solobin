@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Relatorio;
 
-use function Canivete\stopping;
+use function Solobin\stopping;
 
 [$vendas] = parallel([
     fn () => Relatorio::vendas(env('LOJA')),

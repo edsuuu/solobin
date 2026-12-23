@@ -4,12 +4,12 @@ mod comum;
 
 use std::thread;
 
-use comum::{Response, Server, TempFolder, app, canivete, get, port};
+use comum::{Response, Server, TempFolder, app, get, port, solobin};
 
 const PORT: u16 = 4235;
 
 fn serve(folder: &TempFolder) -> Server {
-    Server::start(&canivete(), folder.path(), &["serve"], port(PORT)).unwrap()
+    Server::start(&solobin(), folder.path(), &["serve"], port(PORT)).unwrap()
 }
 
 fn together(server: &Server, count: usize, uri: &'static str) -> Vec<Response> {

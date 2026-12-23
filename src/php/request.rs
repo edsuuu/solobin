@@ -8,9 +8,9 @@ use std::ptr;
 use crate::Result;
 use crate::pool::Job;
 
-const SOFTWARE: &str = concat!("Canivete/", env!("CARGO_PKG_VERSION"));
+const SOFTWARE: &str = concat!("solobin/", env!("CARGO_PKG_VERSION"));
 
-/// Espelho de `cv_request` em `shim.h`.
+/// Espelho de `sb_request` em `shim.h`.
 #[repr(C)]
 pub struct RawRequest {
     script: *const c_char,

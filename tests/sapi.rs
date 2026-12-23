@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 
 use sha2::{Digest, Sha256};
 
-use comum::{Response, Server, TempFolder, canivete, command, port, text};
+use comum::{Response, Server, TempFolder, command, port, solobin, text};
 
 const PORT: u16 = 4232;
 const MODES: [&str; 2] = ["worker", "classic"];
@@ -30,13 +30,13 @@ impl App {
             fs::copy(source.join(file), target).unwrap();
         }
         let config = format!("mode = \"{mode}\"\n[server]\nworkers = 1\n{server}\n{rest}\n");
-        fs::write(folder.path().join("canivete.toml"), config).unwrap();
+        fs::write(folder.path().join("solobin.toml"), config).unwrap();
 
         App(folder)
     }
 
     fn start(&self, variables: &[(&str, &str)]) -> Server {
-        Server::start_with(&canivete(), self.0.path(), &["serve"], port(PORT), variables).unwrap()
+        Server::start_with(&solobin(), self.0.path(), &["serve"], port(PORT), variables).unwrap()
     }
 }
 
@@ -231,7 +231,7 @@ final class MemorySession implements SessionHandlerInterface
     public function gc(int $lifetime): int { return 0; }
 }
 session_set_save_handler(new MemorySession());
-Canivete\Route::get('/', function () {
+Solobin\Route::get('/', function () {
     session_start();
     return [$_SESSION['total'] = ($_SESSION['total'] ?? 0) + 1];
 });
@@ -252,7 +252,7 @@ fn packed_application_reads_the_dotenv_beside_it() {
         fs::write(app.0.path().join(".env"), "SO_NO_ARQUIVO=projeto").unwrap();
         let folder = TempFolder::new();
         let packed = folder.path().join("loja");
-        let build = command(&canivete(), app.0.path(), &app.0).args(["build", "-o"]).arg(&packed).output().unwrap();
+        let build = command(&solobin(), app.0.path(), &app.0).args(["build", "-o"]).arg(&packed).output().unwrap();
         assert!(build.status.success(), "{}", text(&build));
         fs::write(folder.path().join(".env"), "SO_NO_ARQUIVO=servidor").unwrap();
 
@@ -266,7 +266,7 @@ fn packed_application_reads_the_dotenv_beside_it() {
 fn invalid_dotenv_stops_the_server_with_the_line() {
     let app = App::new("worker", "", "");
     fs::write(app.0.path().join(".env"), "A=1\nB=\"abre\ne fecha\"\n").unwrap();
-    let output = command(&canivete(), app.0.path(), &app.0).arg("serve").output().unwrap();
+    let output = command(&solobin(), app.0.path(), &app.0).arg("serve").output().unwrap();
     assert!(!output.status.success());
     assert!(text(&output).contains(".env, linha 2"), "{}", text(&output));
 }
@@ -363,7 +363,7 @@ fn application_stays_in_memory_only_in_worker_mode() {
 #[test]
 fn mode_is_detected_from_the_project() {
     let app = App::new("worker", "", "");
-    let config = app.0.path().join("canivete.toml");
+    let config = app.0.path().join("solobin.toml");
     fs::write(&config, "[server]\nworkers = 1\n").unwrap();
     assert_ne!(app.start(&[]).get("/").status, 404);
     let mut server = app.start(&[]);
@@ -379,7 +379,7 @@ fn run_script(code: &str, input: &[u8]) -> Output {
     let folder = TempFolder::new();
     fs::write(folder.path().join("script.php"), code).unwrap();
     fs::write(folder.path().join(".env"), "SO_NO_ARQUIVO=sim").unwrap();
-    let mut child = command(&canivete(), folder.path(), &folder)
+    let mut child = command(&solobin(), folder.path(), &folder)
         .args(["run", "script.php", "--opcao", "valor"])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())

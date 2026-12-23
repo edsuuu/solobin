@@ -6,7 +6,7 @@ use std::fs;
 use std::path::Path;
 use std::process::{Command, Output};
 
-use comum::{Server, TempFolder, canivete, command, port, text};
+use comum::{Server, TempFolder, command, port, solobin, text};
 
 const PORT: u16 = 4231;
 
@@ -26,12 +26,12 @@ fn copy(source: &Path, target: &Path) {
 /// Copia `tests/apps/rotas` para `folder`, com um `.env`.
 fn install(folder: &Path) {
     copy(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/apps/rotas"), folder);
-    fs::write(folder.join(".env"), "CANIVETE_TESTE=\"do .env\"\nLIGADO=true\n").unwrap();
-    fs::write(folder.join("canivete.toml"), "[server]\nworkers = 1\n").unwrap();
+    fs::write(folder.join(".env"), "SOLOBIN_TESTE=\"do .env\"\nLIGADO=true\n").unwrap();
+    fs::write(folder.join("solobin.toml"), "[server]\nworkers = 1\n").unwrap();
 }
 
 fn serve(folder: &Path) -> Server {
-    Server::start(&canivete(), folder, &["serve"], port(PORT)).unwrap()
+    Server::start(&solobin(), folder, &["serve"], port(PORT)).unwrap()
 }
 
 fn assert_answers(server: &mut Server, uri: &str, status: u16, body: &str) {
@@ -87,7 +87,7 @@ fn check_routes(server: &mut Server) {
     for uri in ["/aviso", "/sem-pagina"] {
         assert_answers(server, uri, 500, "Erro interno");
     }
-    assert_answers(server, "/ambiente", 200, r#"["do .env",true,"padrao","Canivete","x",true,true]"#);
+    assert_answers(server, "/ambiente", 200, r#"["do .env",true,"padrao","solobin","x",true,true]"#);
 }
 
 #[test]
@@ -154,7 +154,7 @@ fn request_and_response_objects() {
 fn new_project_keeps_its_executable_and_data_out_of_git() {
     let folder = TempFolder::new();
     for name in ["loja", "a[b]*c?"] {
-        let output = command(&canivete(), folder.path(), &folder).args(["new", name]).output().unwrap();
+        let output = command(&solobin(), folder.path(), &folder).args(["new", name]).output().unwrap();
         assert!(output.status.success(), "{}", text(&output));
         let project = folder.path().join(name);
         fs::write(project.join(name), "executável").unwrap();
@@ -174,7 +174,7 @@ fn new_project_keeps_its_executable_and_data_out_of_git() {
         let shown = git(&["-c", "core.quotePath=false", "status", "--short", "--untracked-files=all"]);
         let untracked: Vec<_> = shown.lines().map(|line| line[3..].trim_matches('"')).collect();
         assert!(!untracked.iter().any(|path| path.starts_with(name)), "{shown}");
-        assert!(untracked.contains(&"canivete.toml") && shown.contains("Codigo.php"), "{shown}");
+        assert!(untracked.contains(&"solobin.toml") && shown.contains("Codigo.php"), "{shown}");
 
         // Nem quando ela está na raiz.
         fs::remove_file(project.join(name)).unwrap();
@@ -187,7 +187,7 @@ fn new_project_keeps_its_executable_and_data_out_of_git() {
 #[test]
 fn new_project_runs_the_same_routes() {
     let folder = TempFolder::new();
-    let output = command(&canivete(), folder.path(), &folder).args(["new", "loja"]).output().unwrap();
+    let output = command(&solobin(), folder.path(), &folder).args(["new", "loja"]).output().unwrap();
     assert!(output.status.success(), "{}", text(&output));
     let project = folder.path().join("loja");
     for file in [".env.example", ".gitignore", "app/Http/Controllers/HomeController.php", "views/home.php"] {
@@ -202,7 +202,7 @@ fn new_project_runs_the_same_routes() {
     drop(server);
 
     // app/ e views/ viajam dentro do executável.
-    let build = command(&canivete(), &project, &folder).arg("build").output().unwrap();
+    let build = command(&solobin(), &project, &folder).arg("build").output().unwrap();
     assert!(build.status.success(), "{}", text(&build));
     let empty = TempFolder::new();
     fs::copy(project.join("loja"), empty.path().join("loja")).unwrap();
@@ -219,18 +219,18 @@ fn new_project_runs_the_same_routes() {
 #[test]
 fn error_page_shows_the_place_only_in_dev() {
     let folder = TempFolder::new();
-    let version = command(&canivete(), folder.path(), &folder).arg("version").output().unwrap();
+    let version = command(&solobin(), folder.path(), &folder).arg("version").output().unwrap();
     assert!(version.status.success(), "{}", text(&version));
     let runtime = fs::read_dir(folder.path()).unwrap().map(|entry| entry.unwrap().path());
     let page = runtime.filter(|path| path.is_dir()).map(|path| path.join("ErrorPage.php")).next().unwrap();
     fs::write(
         folder.path().join("script.php"),
         "<?php\nrequire $argv[1];\ntry {\n    throw new RuntimeException('<segredo>');\n} catch (Throwable $exception) {\n    \
-         echo Canivete\\ErrorPage::render($exception, $argv[2] === 'dev', getcwd());\n}\n",
+         echo Solobin\\ErrorPage::render($exception, $argv[2] === 'dev', getcwd());\n}\n",
     )
     .unwrap();
     let render = |mode: &str| {
-        let mut run = command(&canivete(), folder.path(), &folder);
+        let mut run = command(&solobin(), folder.path(), &folder);
         let output = run.args(["run", "script.php"]).arg(&page).arg(mode).output().unwrap();
         assert!(output.status.success(), "{}", text(&output));
 
@@ -248,13 +248,13 @@ fn error_page_shows_the_place_only_in_dev() {
 }
 
 fn check(project: &Path, cache: &TempFolder) -> Output {
-    command(&canivete(), project, cache).arg("check").output().unwrap()
+    command(&solobin(), project, cache).arg("check").output().unwrap()
 }
 
 #[test]
 fn check_names_the_file_and_line() {
     let folder = TempFolder::new();
-    let output = command(&canivete(), folder.path(), &folder).args(["new", "loja"]).output().unwrap();
+    let output = command(&solobin(), folder.path(), &folder).args(["new", "loja"]).output().unwrap();
     assert!(output.status.success(), "{}", text(&output));
     let project = folder.path().join("loja");
 

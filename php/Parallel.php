@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Canivete;
+namespace Solobin;
 
 use Closure;
 use Laravel\SerializableClosure\SerializableClosure;
@@ -20,7 +20,7 @@ use Throwable;
  */
 function stopping(): bool
 {
-    return canivete_stopping();
+    return solobin_stopping();
 }
 
 /**
@@ -52,7 +52,7 @@ final class Parallel
     public static function run(array $tasks): array
     {
         // Uma tarefa que esperasse por outra poderia ocupar a última thread livre.
-        if (defined('Canivete\IN_TASK')) {
+        if (defined('Solobin\IN_TASK')) {
             return array_map(self::call(...), $tasks);
         }
 
@@ -60,7 +60,7 @@ final class Parallel
         foreach ($tasks as $key => $task) {
             $payloads[] = self::pack($key, $task);
         }
-        $replies = canivete_parallel($payloads);
+        $replies = solobin_parallel($payloads);
 
         $results = [];
         foreach (array_keys($tasks) as $index => $key) {

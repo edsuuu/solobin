@@ -61,7 +61,7 @@ pub fn run(port: Option<u16>, dev: bool) -> Result<()> {
             .await
             .map_err(|error| format!("não consegui abrir {}: {error}", server.listen))?;
         let ini = if dev { DEV_INI } else { INI };
-        let engine = Engine::start(c"canivete", &format!("{ini}{}", config.ini()), dev)?;
+        let engine = Engine::start(c"solobin", &format!("{ini}{}", config.ini()), dev)?;
         // `parallel()` é do framework, que o modo clássico não carrega.
         let tasks = match mode {
             Mode::Worker => Some(Arc::new(Tasks::start(task_threads, max_jobs, move || {
@@ -97,13 +97,13 @@ pub fn run(port: Option<u16>, dev: bool) -> Result<()> {
             // Sem poder criar (projeto só de leitura), o servidor sobe assim mesmo.
             None => {
                 if let Err(error) = bundle::private_folder(&root.join("storage")) {
-                    log::line(format_args!("canivete: não consegui criar storage/: {error}"));
+                    log::line(format_args!("solobin: não consegui criar storage/: {error}"));
                 }
             }
         }
         if dev {
             let _ = writeln!(output, "Modo de desenvolvimento: o código é relido a cada requisição.");
-            let _ = writeln!(output, "Mudou o .env, o canivete.toml ou um worker de fundo? Reinicie.");
+            let _ = writeln!(output, "Mudou o .env, o solobin.toml ou um worker de fundo? Reinicie.");
         }
 
         let uploads = environment::is_laravel(&root).then(|| environment::laravel_storage(&root).join("app/public"));
@@ -113,7 +113,7 @@ pub fn run(port: Option<u16>, dev: bool) -> Result<()> {
         let mut late = false;
         for (name, pool) in &background {
             if pool.shutdown(deadline.saturating_duration_since(Instant::now())) > 0 {
-                log::line(format_args!("canivete: o worker de fundo \"{name}\" não parou a tempo e foi interrompido"));
+                log::line(format_args!("solobin: o worker de fundo \"{name}\" não parou a tempo e foi interrompido"));
                 late = true;
             }
         }
@@ -130,7 +130,7 @@ pub fn run(port: Option<u16>, dev: bool) -> Result<()> {
     })
 }
 
-/// 0 no `canivete.toml` = um por núcleo.
+/// 0 no `solobin.toml` = um por núcleo.
 fn or_cores(threads: usize) -> io::Result<usize> {
     if threads > 0 {
         return Ok(threads);

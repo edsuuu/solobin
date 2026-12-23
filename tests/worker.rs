@@ -6,12 +6,12 @@ use std::net::TcpStream;
 use std::thread;
 use std::time::Duration;
 
-use comum::{KeepAlive, Server, TempFolder, app, canivete, get, port};
+use comum::{KeepAlive, Server, TempFolder, app, get, port, solobin};
 
 const PORT: u16 = 4233;
 
 fn serve(folder: &TempFolder) -> Server {
-    Server::start(&canivete(), folder.path(), &["serve"], port(PORT)).unwrap()
+    Server::start(&solobin(), folder.path(), &["serve"], port(PORT)).unwrap()
 }
 
 #[test]

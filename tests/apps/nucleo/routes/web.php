@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Canivete\Route;
+use Solobin\Route;
 
 // Uma letra por subida da aplicação.
 file_put_contents('subidas', 'x', FILE_APPEND | LOCK_EX);

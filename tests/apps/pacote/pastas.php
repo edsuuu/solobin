@@ -2,4 +2,4 @@
 
 declare(strict_types=1);
 
-echo getcwd(), "\n", $_SERVER['CANIVETE_DATA'], "\n";
+echo getcwd(), "\n", $_SERVER['SOLOBIN_DATA'], "\n";

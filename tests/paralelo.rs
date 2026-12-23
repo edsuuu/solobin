@@ -6,12 +6,12 @@ use std::fs;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use comum::{Server, TempFolder, app, canivete, get, port};
+use comum::{Server, TempFolder, app, get, port, solobin};
 
 const PORT: u16 = 4236;
 
 fn serve(folder: &TempFolder) -> Server {
-    Server::start(&canivete(), folder.path(), &["serve"], port(PORT)).unwrap()
+    Server::start(&solobin(), folder.path(), &["serve"], port(PORT)).unwrap()
 }
 
 fn start(config: &str) -> (Server, TempFolder) {
@@ -97,7 +97,7 @@ fn failure_in_a_task_reaches_the_caller_and_the_thread_recovers() {
         ("/retorno-recurso-em-caixa", "ParallelError", "o retorno da tarefa guarda um recurso"),
     ] {
         let text = server.get(uri).text();
-        assert!(text.starts_with(&format!(r#"{{"erro":"Canivete\\{class}""#)) && text.contains(part), "{uri}: {text}");
+        assert!(text.starts_with(&format!(r#"{{"erro":"Solobin\\{class}""#)) && text.contains(part), "{uri}: {text}");
         assert_eq!(server.get("/capturada").text(), r#"["ab"]"#, "depois de {uri}");
     }
 }
@@ -122,7 +122,7 @@ fn what_cannot_cross_threads_fails_with_the_name_of_the_variable() {
         ("/metodo-errado", "um método que existe"),
     ] {
         let text = server.get(uri).text();
-        assert!(text.starts_with(r#"{"erro":"Canivete\\ParallelError""#) && text.contains(part), "{uri}: {text}");
+        assert!(text.starts_with(r#"{"erro":"Solobin\\ParallelError""#) && text.contains(part), "{uri}: {text}");
     }
     assert_eq!(server.get("/recurso-descartado").text(), r#"["ab"]"#, "a classe deixou o recurso para trás");
 }
@@ -135,7 +135,7 @@ fn functions_sharing_a_line_are_refused_and_never_swapped() {
     let wrapped = ["caixa/Caixa", "caixa/CaixaAntiga", "caixa/CaixaTexto", "embrulhada"];
     for case in ["fn", "function", "map", "fim", "metodo", "capturada"].iter().chain(&wrapped) {
         let text = server.get(&format!("/linha/{case}")).text();
-        assert!(text.starts_with(r#"{"erro":"Canivete\\ParallelError""#), "{case}: {text}");
+        assert!(text.starts_with(r#"{"erro":"Solobin\\ParallelError""#), "{case}: {text}");
         assert!(text.contains("ponha cada função em sua linha") && text.contains(".php:"), "{case}: {text}");
     }
     for case in wrapped {
@@ -180,7 +180,7 @@ fn endless_task_times_out_before_the_request_and_frees_the_thread() {
     for _ in 0..2 {
         let start = Instant::now();
         let text = server.get("/laco").text();
-        assert!(text.starts_with(r#"{"erro":"Canivete\\TaskTimeout""#), "{text}");
+        assert!(text.starts_with(r#"{"erro":"Solobin\\TaskTimeout""#), "{text}");
         assert!(start.elapsed() < Duration::from_secs(2), "{:?}", start.elapsed());
         assert_eq!(server.get("/capturada").text(), r#"["ab"]"#);
     }
@@ -193,7 +193,7 @@ fn endless_task_times_out_before_the_request_and_frees_the_thread() {
 #[test]
 fn dev_reloads_the_code_of_the_tasks() {
     let folder = app("paralelo", "[server]\nworkers = 1\n[tasks]\nthreads = 1\n");
-    let mut server = Server::start(&canivete(), folder.path(), &["dev"], port(PORT)).unwrap();
+    let mut server = Server::start(&solobin(), folder.path(), &["dev"], port(PORT)).unwrap();
     assert!(server.get("/ordem").text().contains("vendas de maio"));
 
     let file = folder.path().join("app/Relatorio.php");

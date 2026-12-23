@@ -9,7 +9,7 @@ $boot = uniqid();
 return [
     '/' => fn (): string => 'ok',
     '/boot' => fn (): string => $boot,
-    '/info' => fn (): array => [canivete_info(), canivete_stopping()],
+    '/info' => fn (): array => [solobin_info(), solobin_stopping()],
     '/server' => function (): array {
         $names = [
             'REQUEST_METHOD', 'REQUEST_URI', 'QUERY_STRING', 'SERVER_PROTOCOL', 'SERVER_NAME', 'SERVER_ADDR',

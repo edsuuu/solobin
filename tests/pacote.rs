@@ -10,14 +10,14 @@ use std::time::{Duration, Instant};
 
 use sha2::{Digest, Sha256};
 
-use comum::{Server, TempFolder, app, canivete, command, port, text};
+use comum::{Server, TempFolder, app, command, port, solobin, text};
 
 const PORT: u16 = 4237;
 const SECRET: &str = "VALOR-SECRETO-7f3a";
 const CONFIG: &str = "[server]\nworkers = 1\n";
 
 fn build(project: &TempFolder, arguments: &[&str]) -> Output {
-    command(&canivete(), project.path(), &TempFolder::new()).arg("build").args(arguments).output().unwrap()
+    command(&solobin(), project.path(), &TempFolder::new()).arg("build").args(arguments).output().unwrap()
 }
 
 /// Gera `loja` e a deixa sozinha em uma pasta vazia, como em um servidor.
@@ -218,7 +218,7 @@ fn target_is_read_from_the_runtime_that_receives_the_package() {
 
         let packed = fs::read(project.path().join("loja-linux")).unwrap();
         assert!(packed.starts_with(b"\x7fELF"));
-        let start = packed.windows(5).position(|part| part == b"CNVT1").expect("sem pacote");
+        let start = packed.windows(5).position(|part| part == b"SOLO1").expect("sem pacote");
         let (sum, rest) = packed[start + 5..].split_at(32);
         let length = u64::from_le_bytes(rest[..8].try_into().unwrap()) as usize;
         assert_eq!(Sha256::digest(&rest[8..8 + length]).as_slice(), sum);
@@ -240,7 +240,7 @@ fn stub_that_cannot_receive_the_package_is_refused() {
     };
 
     assert!(refused(b"#!/bin/sh\n").contains("não é um executável"));
-    let own = fs::read(canivete()).unwrap();
+    let own = fs::read(solobin()).unwrap();
     assert!(refused(&own[..own.len() / 2]).contains("incompleto"), "download pela metade");
 
     fs::write(&stub, minimal_elf(62)).unwrap();
@@ -386,7 +386,7 @@ fn data_folder_can_be_chosen() {
     let (chosen, cache) = (TempFolder::new(), TempFolder::new());
     let run = |arguments: &[&str], variable: &str| {
         let mut command = command(&executable, chosen.path(), &cache);
-        let output = command.env("CANIVETE_DATA", variable).arg("run").args(arguments).output().unwrap();
+        let output = command.env("SOLOBIN_DATA", variable).arg("run").args(arguments).output().unwrap();
 
         (output.status.success(), text(&output))
     };
@@ -409,7 +409,7 @@ fn data_folder_can_be_chosen() {
     assert!(!success && shown.contains("--data"), "{shown}");
 
     let project = app("pacote", CONFIG);
-    let source = command(&canivete(), project.path(), &cache).args(["run", "--data", "x", "pastas.php"]).output();
+    let source = command(&solobin(), project.path(), &cache).args(["run", "--data", "x", "pastas.php"]).output();
     assert!(text(&source.unwrap()).contains("--data"), "fora do executável a opção não vale");
 }
 
@@ -468,7 +468,7 @@ fn laravel_writes_only_in_the_data_folder() {
 fn uploads_are_served_from_the_storage_folder() {
     let project = fake_laravel();
     let (folder, executable) = install(&project);
-    let source = Server::start(&canivete(), project.path(), &["serve"], port(PORT));
+    let source = Server::start(&solobin(), project.path(), &["serve"], port(PORT));
     check_uploads(source.unwrap(), &project.path().join("storage/app/public"));
 
     let packed = Server::start(&executable, folder.path(), &[], port(PORT)).unwrap();
@@ -502,7 +502,7 @@ fn storage_is_an_ordinary_path_outside_laravel() {
     let uploads = project.path().join("storage/app/public");
     fs::create_dir_all(&uploads).unwrap();
     fs::write(uploads.join("a.txt"), SECRET).unwrap();
-    let mut server = Server::start(&canivete(), project.path(), &["serve"], port(PORT)).unwrap();
+    let mut server = Server::start(&solobin(), project.path(), &["serve"], port(PORT)).unwrap();
 
     assert_eq!(server.get("/storage/a.txt").status, 404);
     let root = project.path().canonicalize().unwrap();
@@ -526,13 +526,13 @@ fn build_is_fast_and_the_same_project_gives_the_same_package() {
 #[test]
 fn licenses_travel_inside_the_executable() {
     let (server, executable) = install(&app("pacote", CONFIG));
-    for program in [canivete(), executable] {
+    for program in [solobin(), executable] {
         let output = command(&program, server.path(), &TempFolder::new()).arg("licenses").output().unwrap();
         let shown = text(&output);
         assert!(output.status.success(), "{shown}");
         // Do PCRE2 em diante, o que vem dentro do fonte do PHP; o último é a biblioteca padrão do Rust.
         for part in [
-            "Canivete",
+            "solobin",
             "PHP License",
             "FrankenPHP",
             "serializable-closure",
@@ -551,8 +551,8 @@ fn licenses_travel_inside_the_executable() {
         }
     }
 
-    // Quem lê pode sair antes do fim, como em `canivete licenses | head`.
-    let mut child = Command::new(canivete()).arg("licenses").stdout(Stdio::piped()).stderr(Stdio::piped()).spawn();
+    // Quem lê pode sair antes do fim, como em `solobin licenses | head`.
+    let mut child = Command::new(solobin()).arg("licenses").stdout(Stdio::piped()).stderr(Stdio::piped()).spawn();
     drop(child.as_mut().unwrap().stdout.take());
     let output = child.unwrap().wait_with_output().unwrap();
     assert_eq!((output.status.code(), text(&output).as_str()), (Some(0), ""));

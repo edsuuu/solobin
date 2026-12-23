@@ -11,13 +11,13 @@ use std::time::{Duration, Instant};
 
 const START_LIMIT: Duration = Duration::from_secs(20);
 
-pub fn canivete() -> PathBuf {
-    env!("CARGO_BIN_EXE_canivete").into()
+pub fn solobin() -> PathBuf {
+    env!("CARGO_BIN_EXE_solobin").into()
 }
 
-/// Porta fixa do arquivo de teste, ou a de CANIVETE_TEST_PORT.
+/// Porta fixa do arquivo de teste, ou a de SOLOBIN_TEST_PORT.
 pub fn port(default: u16) -> u16 {
-    std::env::var("CANIVETE_TEST_PORT").map_or(default, |port| port.parse().unwrap())
+    std::env::var("SOLOBIN_TEST_PORT").map_or(default, |port| port.parse().unwrap())
 }
 
 /// Pasta criada com `mktemp -d` e apagada no fim.
@@ -27,7 +27,7 @@ impl TempFolder {
     pub fn new() -> TempFolder {
         let base = Path::new("/private/tmp");
         let base = if base.is_dir() { base } else { Path::new("/tmp") };
-        let output = Command::new("mktemp").arg("-d").arg(base.join("canivete-XXXXXX")).output().unwrap();
+        let output = Command::new("mktemp").arg("-d").arg(base.join("solobin-XXXXXX")).output().unwrap();
         assert!(output.status.success());
 
         TempFolder(String::from_utf8(output.stdout).unwrap().trim().into())
@@ -47,16 +47,16 @@ impl Drop for TempFolder {
 /// Comando com ambiente vazio e cache temporário: nada vem nem vai para a pasta pessoal.
 pub fn command(executable: &Path, folder: &Path, cache: &TempFolder) -> Command {
     let mut command = Command::new(executable);
-    command.current_dir(folder).env_clear().env("CANIVETE_CACHE", cache.path());
+    command.current_dir(folder).env_clear().env("SOLOBIN_CACHE", cache.path());
 
     command
 }
 
-/// Cópia de `tests/apps/<name>` em pasta temporária, com o `canivete.toml` dado.
+/// Cópia de `tests/apps/<name>` em pasta temporária, com o `solobin.toml` dado.
 pub fn app(name: &str, config: &str) -> TempFolder {
     let folder = TempFolder::new();
     copy(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/apps").join(name), folder.path());
-    fs::write(folder.path().join("canivete.toml"), config).unwrap();
+    fs::write(folder.path().join("solobin.toml"), config).unwrap();
 
     folder
 }
@@ -112,7 +112,7 @@ impl Server {
         })
     }
 
-    /// Saída e log num pipe sem leitor, como `canivete serve 2>&1 | tee log` depois que o `tee` sai.
+    /// Saída e log num pipe sem leitor, como `solobin serve 2>&1 | tee log` depois que o `tee` sai.
     pub fn start_without_log(
         executable: &Path,
         folder: &Path,

@@ -1,16 +1,16 @@
-# Canivete
+# solobin
 
-A PHP runtime written in Rust: Laravel-style routes, `parallel()` on real threads, and `canivete build`, which produces a single executable containing PHP, the HTTP server and your application.
+A PHP runtime written in Rust: Laravel-style routes, `parallel()` on real threads, and `solobin build`, which produces a single executable containing PHP, the HTTP server and your application.
 
 The server needs the **same operating system and CPU architecture** as the machine that built the binary. Tested on macOS arm64 and, in CI, on Ubuntu 24.04 x86_64.
 
 ```sh
-git clone https://github.com/edsuuu/canivete && cd canivete
+git clone https://github.com/edsuuu/solobin && cd solobin
 scripts/prova.sh release
 export PATH="$PWD/target/minimo/release:$PATH"
-canivete new ../shop && cd ../shop
-canivete dev      # http://127.0.0.1:8000
-canivete build    # ./shop
+solobin new ../shop && cd ../shop
+solobin dev      # http://127.0.0.1:8000
+solobin build    # ./shop
 ```
 
 `parallel()` accepts one closure per line. Laravel apps need `scripts/php-completo.sh`. Full documentation and known limits are in the [Portuguese README](README.md).

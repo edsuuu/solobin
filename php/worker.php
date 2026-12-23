@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-use Canivete\ErrorPage;
-use Canivete\Request;
-use Canivete\Route;
-use Canivete\TaskTimeout;
+use Solobin\ErrorPage;
+use Solobin\Request;
+use Solobin\Route;
+use Solobin\TaskTimeout;
 
 require __DIR__ . '/boot.php';
 
-$dev = canivete_info()['dev'];
+$dev = solobin_info()['dev'];
 $failure = null;
 try {
-    require Canivete\BASE_PATH . '/routes/web.php';
+    require Solobin\BASE_PATH . '/routes/web.php';
 } catch (Throwable $exception) {
     // Em desenvolvimento o erro vai para a tela; fora dele a thread cai e tenta subir de novo.
     if (!$dev) {
@@ -38,8 +38,8 @@ $handler = static function () use ($dev, $failure): void {
         $timedOut = $exception instanceof TaskTimeout;
         http_response_code($timedOut ? 504 : 500);
         header('Content-Type: text/' . ($dev ? 'html' : 'plain') . '; charset=utf-8');
-        echo $timedOut && !$dev ? 'Tempo esgotado' : ErrorPage::render($exception, $dev, Canivete\BASE_PATH);
+        echo $timedOut && !$dev ? 'Tempo esgotado' : ErrorPage::render($exception, $dev, Solobin\BASE_PATH);
     }
 };
 
-while (canivete_handle_request($handler));
+while (solobin_handle_request($handler));

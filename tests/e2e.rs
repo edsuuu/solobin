@@ -6,20 +6,20 @@ use std::fs;
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
 
-use comum::{Server, TempFolder, canivete, command, port, text};
+use comum::{Server, TempFolder, command, port, solobin, text};
 
 const PORT: u16 = 4230;
 
-/// `canivete new ola` em pasta temporária.
+/// `solobin new ola` em pasta temporária.
 fn new_project(folder: &TempFolder) -> PathBuf {
-    let output = command(&canivete(), folder.path(), folder).args(["new", "ola"]).output().unwrap();
+    let output = command(&solobin(), folder.path(), folder).args(["new", "ola"]).output().unwrap();
     assert!(output.status.success(), "{}", text(&output));
 
     folder.path().join("ola")
 }
 
 fn build(project: &Path, cache: &TempFolder) -> PathBuf {
-    let output = command(&canivete(), project, cache).arg("build").output().unwrap();
+    let output = command(&solobin(), project, cache).arg("build").output().unwrap();
     assert!(output.status.success(), "{}", text(&output));
 
     project.join("ola")
@@ -29,14 +29,14 @@ fn run_script(code: &str, arguments: &[&str]) -> std::process::Output {
     let folder = TempFolder::new();
     fs::write(folder.path().join("script.php"), code).unwrap();
 
-    command(&canivete(), folder.path(), &folder).args(["run", "script.php"]).args(arguments).output().unwrap()
+    command(&solobin(), folder.path(), &folder).args(["run", "script.php"]).args(arguments).output().unwrap()
 }
 
 #[test]
 fn new_project_answers_the_route() {
     let folder = TempFolder::new();
     let project = new_project(&folder);
-    let mut server = Server::start(&canivete(), &project, &["serve"], port(PORT)).unwrap();
+    let mut server = Server::start(&solobin(), &project, &["serve"], port(PORT)).unwrap();
 
     let response = server.get("/");
     assert_eq!((response.status, response.body.as_slice()), (200, "olá".as_bytes()));
@@ -50,7 +50,7 @@ fn new_refuses_an_existing_folder() {
     let project = new_project(&folder);
     fs::write(project.join("routes/web.php"), "meu código").unwrap();
 
-    let output = command(&canivete(), folder.path(), &folder).args(["new", "ola"]).output().unwrap();
+    let output = command(&solobin(), folder.path(), &folder).args(["new", "ola"]).output().unwrap();
     assert!(!output.status.success());
     assert_eq!(fs::read_to_string(project.join("routes/web.php")).unwrap(), "meu código");
 }
@@ -59,11 +59,11 @@ fn new_refuses_an_existing_folder() {
 fn request_and_response_reach_the_other_side() {
     let folder = TempFolder::new();
     let project = new_project(&folder);
-    fs::write(project.join("canivete.toml"), "[server]\nworkers = 1\n").unwrap();
+    fs::write(project.join("solobin.toml"), "[server]\nworkers = 1\n").unwrap();
     fs::write(
         project.join("routes/web.php"),
         r#"<?php
-use Canivete\Route;
+use Solobin\Route;
 
 $boot = uniqid();
 Route::post('/eco', function () {
@@ -102,7 +102,7 @@ Route::get('/memoria', fn () => str_repeat('a', 1 << 30));
 "#,
     )
     .unwrap();
-    let mut server = Server::start(&canivete(), &project, &["serve"], port(PORT)).unwrap();
+    let mut server = Server::start(&solobin(), &project, &["serve"], port(PORT)).unwrap();
 
     let headers = ["X-Dono: ana", "Proxy: http://mal", "Cookie: c=1", "Content-Type: text/plain"];
     let response = server.send("POST", "/eco?x=1", &headers, b"corpo");
@@ -230,7 +230,7 @@ echo $database->query('SELECT nome FROM pessoas')->fetchColumn(), ' ', curl_vers
 #[test]
 fn version_shows_php_and_extensions() {
     let folder = TempFolder::new();
-    let output = command(&canivete(), folder.path(), &folder).arg("version").output().unwrap();
+    let output = command(&solobin(), folder.path(), &folder).arg("version").output().unwrap();
     let shown = text(&output);
     assert!(output.status.success(), "{shown}");
     for part in [env!("CARGO_PKG_VERSION"), "PHP 8.5.", "ZTS", "pdo_sqlite", "curl"] {
@@ -245,8 +245,8 @@ fn busy_port_fails_instead_of_passing() {
     let port = port(PORT);
     let _other = TcpListener::bind(("127.0.0.1", port)).unwrap();
 
-    assert!(Server::start(&canivete(), &project, &["serve"], port).is_err());
-    let output = command(&canivete(), &project, &folder).args(["serve", "--port", &port.to_string()]).output().unwrap();
+    assert!(Server::start(&solobin(), &project, &["serve"], port).is_err());
+    let output = command(&solobin(), &project, &folder).args(["serve", "--port", &port.to_string()]).output().unwrap();
     assert!(!output.status.success());
     assert!(text(&output).contains("não consegui abrir"), "{}", text(&output));
 }

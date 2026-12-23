@@ -37,11 +37,11 @@ pub fn run(extensions: bool) -> Result<u8> {
         }
         let supported = !extensions || php.run_script(&framework.join("extensions.php"), Vec::new())? == 0;
         if failed > 0 {
-            log::line(format_args!("canivete: {failed} de {total} arquivo(s) com erro"));
+            log::line(format_args!("solobin: {failed} de {total} arquivo(s) com erro"));
             return Ok(1);
         }
         if !supported {
-            return Err("faltam extensões no PHP deste canivete".into());
+            return Err("faltam extensões no PHP deste solobin".into());
         }
 
         Ok(0)

@@ -10,7 +10,7 @@ use crate::bundle::{self, Bundle};
 use crate::{Result, dotenv, log};
 
 /// Pasta que a aplicação pode gravar. O runtime sempre a define; `storage_path()` lê daqui.
-const DATA: &str = "CANIVETE_DATA";
+const DATA: &str = "SOLOBIN_DATA";
 const LARAVEL_STORAGE: &str = "LARAVEL_STORAGE_PATH";
 /// O `storage/` de um projeto Laravel novo.
 const LARAVEL_FOLDERS: [&str; 8] = [
@@ -32,7 +32,7 @@ const LARAVEL_FOLDERS: [&str; 8] = [
 pub unsafe fn enter(bundle: Option<&Bundle>, data: Option<PathBuf>) -> Result<()> {
     let Some(bundle) = bundle else {
         if data.is_some() {
-            return Err("--data só vale no executável gerado por canivete build; no projeto, os dados ficam em \
+            return Err("--data só vale no executável gerado por solobin build; no projeto, os dados ficam em \
                         storage/"
                 .into());
         }
@@ -90,7 +90,7 @@ fn data_folder(option: Option<PathBuf>, variable: Option<OsString>, executable: 
 /// Descobre agora, e não no primeiro pedido, que os dados não teriam onde ficar, e marca a pasta para que
 /// nenhum `build` a leve.
 fn prepare_data(data: &Path) -> Result<()> {
-    let probe = data.join(format!(".canivete-{}", process::id()));
+    let probe = data.join(format!(".solobin-{}", process::id()));
     let marker = data.join(bundle::DATA_MARKER);
     let prepared = bundle::private_folder(data).and_then(|()| File::create(&probe)).and_then(|_| {
         // Pode ser de outro usuário, que não deixa abri-la para gravar.
@@ -132,7 +132,7 @@ unsafe fn keep_laravel_data(data: &Path) -> Result<()> {
         None => unsafe { env::set_var("DB_DATABASE", data.join("database.sqlite")) },
         Some(database) if database.is_relative() && database != Path::new(":memory:") => {
             log::line(format_args!(
-                "canivete: DB_DATABASE={} fica na pasta do código, que o próximo build troca; use um caminho absoluto",
+                "solobin: DB_DATABASE={} fica na pasta do código, que o próximo build troca; use um caminho absoluto",
                 database.display()
             ));
         }

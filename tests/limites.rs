@@ -8,13 +8,13 @@ use std::time::{Duration, Instant};
 
 use sha2::{Digest, Sha256};
 
-use comum::{Server, TempFolder, app, canivete, port};
+use comum::{Server, TempFolder, app, port, solobin};
 
 const PORT: u16 = 4235;
 const MULTIPART: &str = "Content-Type: multipart/form-data; boundary=corte";
 
 fn serve(folder: &TempFolder) -> Server {
-    Server::start(&canivete(), folder.path(), &["serve"], port(PORT)).unwrap()
+    Server::start(&solobin(), folder.path(), &["serve"], port(PORT)).unwrap()
 }
 
 fn multipart(content: &[u8]) -> Vec<u8> {

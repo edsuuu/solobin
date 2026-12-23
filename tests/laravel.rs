@@ -7,7 +7,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use comum::{Response, Server, TempFolder, canivete, command, copy, port, text};
+use comum::{Response, Server, TempFolder, command, copy, port, solobin, text};
 
 const PORT: u16 = 4238;
 const SKELETON: &str = "laravel/laravel:13.11.0";
@@ -27,7 +27,7 @@ fn composer(home: &TempFolder, folder: &Path, arguments: &[&str]) {
 
 /// Projeto novo com as versões de `tests/apps/laravel/composer.lock`, mais as rotas e a migração de teste.
 fn create_project(folder: &TempFolder) -> PathBuf {
-    let version = command(&canivete(), folder.path(), folder).arg("version").output().unwrap();
+    let version = command(&solobin(), folder.path(), folder).arg("version").output().unwrap();
     assert!(text(&version).contains("openssl"), "rode com PHP_ROOT=.php/completo (scripts/php-completo.sh)");
 
     let home = TempFolder::new();
@@ -35,7 +35,7 @@ fn create_project(folder: &TempFolder) -> PathBuf {
     let project = folder.path().join("loja");
     copy(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/apps/laravel"), &project);
     composer(&home, &project, &["install", "--no-dev"]);
-    fs::write(project.join("canivete.toml"), "[server]\nworkers = 2\n").unwrap();
+    fs::write(project.join("solobin.toml"), "[server]\nworkers = 2\n").unwrap();
 
     project
 }
@@ -57,7 +57,7 @@ impl Program<'_> {
 
     /// Com o cache deste programa: é nele que `artisan optimize` guarda a configuração e as rotas.
     fn serve(&self) -> Visitor {
-        let cache = [("CANIVETE_CACHE", self.cache.path().to_str().unwrap())];
+        let cache = [("SOLOBIN_CACHE", self.cache.path().to_str().unwrap())];
 
         Visitor::new(Server::start_with(&self.executable, self.folder, &[], port(PORT), &cache).unwrap())
     }
@@ -136,7 +136,7 @@ impl Visitor {
 }
 
 fn build(project: &Path, cache: &TempFolder, target: &Path) -> String {
-    let output = command(&canivete(), project, cache).args(["build", "-o", "pronto"]).output().unwrap();
+    let output = command(&solobin(), project, cache).args(["build", "-o", "pronto"]).output().unwrap();
     assert!(output.status.success(), "{}", text(&output));
     fs::rename(project.join("pronto"), target).unwrap();
 
@@ -148,10 +148,10 @@ fn laravel_runs_from_the_project_and_alone_from_the_executable() {
     let (folder, cache) = (TempFolder::new(), TempFolder::new());
     let project = create_project(&folder);
 
-    let source = Program { executable: canivete(), folder: &project, cache: &cache };
+    let source = Program { executable: solobin(), folder: &project, cache: &cache };
     let development_key = source.configure("Projeto");
     source.artisan(&["storage:link"]);
-    let mut visitor = Visitor::new(Server::start(&canivete(), &project, &["serve"], port(PORT)).unwrap());
+    let mut visitor = Visitor::new(Server::start(&solobin(), &project, &["serve"], port(PORT)).unwrap());
     visitor.uses_database_session_and_uploads();
     let database = project.join("database/database.sqlite").display().to_string().replace('/', "\\/");
     assert_eq!(visitor.get("/ambiente"), format!(r#"["Projeto",false,"{database}"]"#));

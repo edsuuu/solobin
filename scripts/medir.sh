@@ -1,13 +1,13 @@
 #!/bin/sh
 # Uso: scripts/medir.sh
 # Sobe o binário de release com um projeto novo e mede a rota inicial com o ab. Falha abaixo do piso.
-# VEZ, PHP_ROOT e CANIVETE_TEST_PORT valem como em scripts/prova.sh.
+# VEZ, PHP_ROOT e SOLOBIN_TEST_PORT valem como em scripts/prova.sh.
 set -eu
 
 cd "$(dirname "$0")/.."
 FLOOR=5000
-PORT=${CANIVETE_TEST_PORT:-4233}
-binary=$PWD/target/$(basename "${PHP_ROOT:-.php/minimo}")/release/canivete
+PORT=${SOLOBIN_TEST_PORT:-4233}
+binary=$PWD/target/$(basename "${PHP_ROOT:-.php/minimo}")/release/solobin
 if [ ! -x "$binary" ]; then
     echo "medir: não achei $binary; rode scripts/prova.sh release" >&2
     exit 1
@@ -19,7 +19,7 @@ fi
 
 temporary=/private/tmp
 [ -d "$temporary" ] || temporary=/tmp
-folder=$(mktemp -d "$temporary/canivete-XXXXXX")
+folder=$(mktemp -d "$temporary/solobin-XXXXXX")
 server=
 finish() {
     if [ -n "$server" ]; then
@@ -31,7 +31,7 @@ finish() {
 trap finish EXIT
 trap 'exit 1' INT TERM
 
-export CANIVETE_CACHE="$folder/cache"
+export SOLOBIN_CACHE="$folder/cache"
 "$binary" new "$folder/app" >/dev/null
 cd "$folder/app"
 "$binary" serve --port "$PORT" >"$folder/server.log" 2>&1 &

@@ -5,7 +5,7 @@ use crate::Result;
 /// O aviso e as licenças de tudo que vai dentro do executável, inclusive no empacotado.
 pub fn run() -> Result<()> {
     match print(&mut io::stdout().lock()) {
-        // Quem lia já viu o que queria, como em `canivete licenses | head`.
+        // Quem lia já viu o que queria, como em `solobin licenses | head`.
         Err(error) if error.kind() == ErrorKind::BrokenPipe => Ok(()),
         result => Ok(result?),
     }

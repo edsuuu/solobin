@@ -5,8 +5,8 @@ declare(strict_types=1);
 use App\Http\Controllers\OrderController;
 use App\Http\Middleware\RequireKey;
 use App\Http\Middleware\Trace;
-use Canivete\Request;
-use Canivete\Route;
+use Solobin\Request;
+use Solobin\Route;
 
 Route::get('/', fn () => 'inicio');
 
@@ -41,7 +41,7 @@ Route::get('/aviso', function (): string {
 });
 
 Route::get('/ambiente', fn () => [
-    env('CANIVETE_TESTE'), env('LIGADO'), env('NADA', 'padrao'), config('loja.nome'), config('loja.nada', 'x'),
+    env('SOLOBIN_TESTE'), env('LIGADO'), env('NADA', 'padrao'), config('loja.nome'), config('loja.nada', 'x'),
     storage_path('logs') === __DIR__ . '/../storage/logs' || storage_path('logs') === dirname(__DIR__) . '/storage/logs',
     DATA_GET_LIVRE,
 ]);

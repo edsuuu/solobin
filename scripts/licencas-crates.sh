@@ -9,7 +9,7 @@ sources=${CARGO_HOME:-$HOME/.cargo}/registry/src
 
 for target in aarch64-apple-darwin x86_64-unknown-linux-gnu; do
     cargo tree --locked --offline --edges normal --prefix none --target "$target" --format '{p}|{l}'
-done | sed 's/ (.*)|/|/; s/ (\*)$//' | grep -v '^canivete ' | sort -u | while IFS='|' read -r crate license; do
+done | sed 's/ (.*)|/|/; s/ (\*)$//' | grep -v '^solobin ' | sort -u | while IFS='|' read -r crate license; do
     folder=$(find "$sources" -mindepth 2 -maxdepth 2 -name "$(echo "$crate" | sed 's/ v/-/')" | head -1)
     printf '\n---- %s (%s) ----\n' "$crate" "$license"
     files=$(find "$folder" -maxdepth 1 -type f \( -iname 'licen[sc]e*' -o -iname 'copying*' -o -iname 'unlicense*' \) | sort)

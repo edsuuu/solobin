@@ -6,12 +6,12 @@ use std::net::SocketAddr;
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
-use comum::{Response, Server, TempFolder, app, canivete, get, port};
+use comum::{Response, Server, TempFolder, app, get, port, solobin};
 
 const PORT: u16 = 4234;
 
 fn serve(folder: &TempFolder) -> Server {
-    Server::start(&canivete(), folder.path(), &["serve"], port(PORT)).unwrap()
+    Server::start(&solobin(), folder.path(), &["serve"], port(PORT)).unwrap()
 }
 
 fn assert_health(server: &mut Server, expected: &str) {
@@ -117,7 +117,7 @@ fn closed_log_does_not_take_down_requests_or_the_pool() {
     // Saída na subida vai para o log.
     let printing = std::fs::read_to_string(&routes).unwrap() + "echo 'subindo';\n";
     std::fs::write(&routes, printing).unwrap();
-    let mut server = Server::start_without_log(&canivete(), folder.path(), &["serve"], port(PORT)).unwrap();
+    let mut server = Server::start_without_log(&solobin(), folder.path(), &["serve"], port(PORT)).unwrap();
 
     assert_eq!(server.get("/").text(), "ok");
     assert_eq!(server.get("/sair").status, 500);

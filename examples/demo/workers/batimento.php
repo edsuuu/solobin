@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use function Canivete\stopping;
+use function Solobin\stopping;
 
 $folder = storage_path();
 if (!is_dir($folder)) {

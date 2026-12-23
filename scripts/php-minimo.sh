@@ -10,7 +10,8 @@ FLAGS="--disable-all --enable-embed=static --enable-zts --disable-cgi --disable-
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 prefix=$root/.php/minimo
-stamp="$VERSION $(echo $FLAGS)"
+# O php-config grava o caminho absoluto: pasta que mudou de lugar pede outra compilação.
+stamp="$VERSION $prefix $(echo $FLAGS)"
 
 if [ "$(cat "$prefix/.pronto" 2>/dev/null)" = "$stamp" ]; then
     exit 0

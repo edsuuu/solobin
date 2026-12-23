@@ -15,7 +15,7 @@ body:
       required: true
   - type: textarea
     attributes:
-      label: Saída de canivete version e o sistema
+      label: Saída de solobin version e o sistema
       render: text
     validations:
       required: true

@@ -7,7 +7,7 @@ const PT_NOTE: usize = 4;
 const NEW_COMMAND: usize = 72 + 80;
 
 const DAMAGED: &str = "o executável está incompleto ou danificado";
-const PACKED: &str = "o executável já tem uma aplicação dentro; use o canivete original";
+const PACKED: &str = "o executável já tem uma aplicação dentro; use o solobin original";
 const UNSUPPORTED: &str = "não é um executável de macOS ou Linux, de 64 bits, arm64 ou x86_64";
 
 /// Sistema e arquitetura, como `macOS arm64`. O erro diz por que o arquivo não pode receber o pacote.

@@ -22,11 +22,11 @@ use crate::tasks::Tasks;
 pub use self::request::Site;
 
 unsafe extern "C" {
-    fn cv_startup(name: *const c_char, ini_entries: *const c_char, dev: c_int) -> c_int;
-    fn cv_thread_attach() -> Interrupter;
-    fn cv_thread_detach();
-    fn cv_execute(request: *const RawRequest, host: *mut c_void) -> c_int;
-    fn cv_clear_interrupt();
+    fn sb_startup(name: *const c_char, ini_entries: *const c_char, dev: c_int) -> c_int;
+    fn sb_thread_attach() -> Interrupter;
+    fn sb_thread_detach();
+    fn sb_execute(request: *const RawRequest, host: *mut c_void) -> c_int;
+    fn sb_clear_interrupt();
 }
 
 const BASE_INI: &str = "max_execution_time=0\nvariables_order=EGPCS\nrequest_order=GP\nexpose_php=0\n\
@@ -41,11 +41,11 @@ pub struct Engine(());
 
 impl Engine {
     /// Chamar uma vez por processo. `name` é o `PHP_SAPI`; `ini` tem uma diretiva por linha e vence os
-    /// padrões; `dev` chega à aplicação por `canivete_info()`.
+    /// padrões; `dev` chega à aplicação por `solobin_info()`.
     pub fn start(name: &'static CStr, ini: &str, dev: bool) -> Result<Engine> {
         let ini = CString::new(format!("{BASE_INI}{ini}"))?;
         // SAFETY: primeira chamada ao PHP no processo; o PHP guarda o ponteiro, por isso `into_raw`.
-        if unsafe { cv_startup(name.as_ptr(), ini.into_raw(), dev.into()) } != 0 {
+        if unsafe { sb_startup(name.as_ptr(), ini.into_raw(), dev.into()) } != 0 {
             return Err("o PHP não iniciou".into());
         }
         watchdog::start()?;
@@ -55,8 +55,8 @@ impl Engine {
 
     /// Prende a thread atual ao PHP até o valor ser descartado.
     pub fn attach(self) -> PhpThread {
-        // SAFETY: `Engine` prova que cv_startup terminou.
-        let interrupter = unsafe { cv_thread_attach() };
+        // SAFETY: `Engine` prova que sb_startup terminou.
+        let interrupter = unsafe { sb_thread_attach() };
         PhpThread { interrupter, _not_send: PhantomData }
     }
 }
@@ -70,7 +70,7 @@ pub struct PhpThread {
 impl Drop for PhpThread {
     fn drop(&mut self) {
         // SAFETY: mesma thread do `attach`; nenhum script está em execução e `execute` já tirou o prazo.
-        unsafe { cv_thread_detach() };
+        unsafe { sb_thread_detach() };
     }
 }
 
@@ -93,13 +93,13 @@ impl PhpThread {
     fn execute(&self, request: &OwnedRequest, host: &mut Host) -> c_int {
         // Uma marca feita entre o fim da execução anterior e a devolução do trabalho não vale para esta.
         // SAFETY: a thread está presa ao PHP e nenhum script está em execução.
-        unsafe { cv_clear_interrupt() };
+        unsafe { sb_clear_interrupt() };
         // SAFETY: a thread está presa ao PHP; `request` e `host` vivem até o retorno, e o shim só
-        // usa `host` para devolvê-lo às funções `cv_host_*`, sempre nesta thread.
-        let status = unsafe { cv_execute(&request.raw(), ptr::from_mut(host).cast()) };
+        // usa `host` para devolvê-lo às funções `sb_host_*`, sempre nesta thread.
+        let status = unsafe { sb_execute(&request.raw(), ptr::from_mut(host).cast()) };
         watchdog::disarm(self.interrupter);
         // SAFETY: a thread está presa ao PHP e nenhum script está em execução.
-        unsafe { cv_clear_interrupt() };
+        unsafe { sb_clear_interrupt() };
 
         status
     }
@@ -231,7 +231,7 @@ impl Runner for Classic {
     fn run(&mut self, inbox: &Inbox) -> Exit {
         while let Some(work) = inbox.next() {
             if let Err(error) = self.handle(work) {
-                log::line(format_args!("canivete: pedido recusado: {error}"));
+                log::line(format_args!("solobin: pedido recusado: {error}"));
             }
         }
 
@@ -350,7 +350,7 @@ impl<'a> Host<'a> {
                     self.current = Some(current);
                     return Some(self.request.insert(request).raw());
                 }
-                Err(error) => log::line(format_args!("canivete: pedido recusado: {error}")),
+                Err(error) => log::line(format_args!("solobin: pedido recusado: {error}")),
             }
         }
     }
@@ -402,7 +402,7 @@ impl<'a> Host<'a> {
     }
 }
 
-/// Espelho de `cv_task` em `shim.h`.
+/// Espelho de `sb_task` em `shim.h`.
 #[repr(C)]
 pub struct RawTask {
     data: *const c_char,
@@ -440,14 +440,14 @@ unsafe fn with_host<T>(host: *mut c_void, fallback: T, action: impl FnOnce(&mut 
     if host.is_null() {
         return fallback;
     }
-    // SAFETY: garantido por quem chama; as funções `cv_host_*` não se aninham, então não há outro `&mut`.
+    // SAFETY: garantido por quem chama; as funções `sb_host_*` não se aninham, então não há outro `&mut`.
     let host = unsafe { &mut *host.cast::<Host>() };
 
     catch_unwind(AssertUnwindSafe(|| action(host))).unwrap_or(fallback)
 }
 
 #[unsafe(no_mangle)]
-unsafe extern "C" fn cv_host_write(host: *mut c_void, data: *const c_char, length: usize) -> usize {
+unsafe extern "C" fn sb_host_write(host: *mut c_void, data: *const c_char, length: usize) -> usize {
     // SAFETY: o shim passa um trecho válido de `length` bytes.
     let data = unsafe { slice::from_raw_parts(data.cast(), length) };
     // SAFETY: contrato de `with_host`, cumprido pelo shim.
@@ -455,7 +455,7 @@ unsafe extern "C" fn cv_host_write(host: *mut c_void, data: *const c_char, lengt
 }
 
 #[unsafe(no_mangle)]
-unsafe extern "C" fn cv_host_read_body(host: *mut c_void, buffer: *mut c_char, length: usize) -> usize {
+unsafe extern "C" fn sb_host_read_body(host: *mut c_void, buffer: *mut c_char, length: usize) -> usize {
     // SAFETY: o shim passa um buffer gravável de `length` bytes, já inicializado ou só escrito aqui.
     let buffer = unsafe { slice::from_raw_parts_mut(buffer.cast(), length) };
     // SAFETY: contrato de `with_host`, cumprido pelo shim.
@@ -463,7 +463,7 @@ unsafe extern "C" fn cv_host_read_body(host: *mut c_void, buffer: *mut c_char, l
 }
 
 #[unsafe(no_mangle)]
-unsafe extern "C" fn cv_host_status(host: *mut c_void, status: c_int) {
+unsafe extern "C" fn sb_host_status(host: *mut c_void, status: c_int) {
     let set = |host: &mut Host| {
         if let Some(current) = &mut host.current {
             current.reply.status = u16::try_from(status).unwrap_or(500);
@@ -474,7 +474,7 @@ unsafe extern "C" fn cv_host_status(host: *mut c_void, status: c_int) {
 }
 
 #[unsafe(no_mangle)]
-unsafe extern "C" fn cv_host_header(host: *mut c_void, line: *const c_char, length: usize) {
+unsafe extern "C" fn sb_host_header(host: *mut c_void, line: *const c_char, length: usize) {
     // SAFETY: o shim passa um trecho válido de `length` bytes.
     let line = unsafe { slice::from_raw_parts(line.cast(), length) };
     // SAFETY: contrato de `with_host`, cumprido pelo shim.
@@ -482,7 +482,7 @@ unsafe extern "C" fn cv_host_header(host: *mut c_void, line: *const c_char, leng
 }
 
 #[unsafe(no_mangle)]
-unsafe extern "C" fn cv_host_next_request(host: *mut c_void, next: *mut RawRequest) -> c_int {
+unsafe extern "C" fn sb_host_next_request(host: *mut c_void, next: *mut RawRequest) -> c_int {
     // SAFETY: contrato de `with_host`, cumprido pelo shim.
     let Some(request) = (unsafe { with_host(host, None, |host| host.next_request()) }) else {
         return 0;
@@ -494,13 +494,13 @@ unsafe extern "C" fn cv_host_next_request(host: *mut c_void, next: *mut RawReque
 }
 
 #[unsafe(no_mangle)]
-unsafe extern "C" fn cv_host_finish_request(host: *mut c_void) {
+unsafe extern "C" fn sb_host_finish_request(host: *mut c_void) {
     // SAFETY: contrato de `with_host`, cumprido pelo shim.
     unsafe { with_host(host, (), |host| host.finish_request()) }
 }
 
 #[unsafe(no_mangle)]
-unsafe extern "C" fn cv_host_next_task(host: *mut c_void, next: *mut RawTask) -> c_int {
+unsafe extern "C" fn sb_host_next_task(host: *mut c_void, next: *mut RawTask) -> c_int {
     // SAFETY: contrato de `with_host`, cumprido pelo shim.
     let Some(task) = (unsafe { with_host(host, None, |host| host.next_task()) }) else {
         return 0;
@@ -512,7 +512,7 @@ unsafe extern "C" fn cv_host_next_task(host: *mut c_void, next: *mut RawTask) ->
 }
 
 #[unsafe(no_mangle)]
-unsafe extern "C" fn cv_host_finish_task(host: *mut c_void, data: *const c_char, length: usize) {
+unsafe extern "C" fn sb_host_finish_task(host: *mut c_void, data: *const c_char, length: usize) {
     // SAFETY: o shim passa um trecho válido de `length` bytes.
     let data = unsafe { slice::from_raw_parts(data.cast(), length) };
     // SAFETY: contrato de `with_host`, cumprido pelo shim.
@@ -520,7 +520,7 @@ unsafe extern "C" fn cv_host_finish_task(host: *mut c_void, data: *const c_char,
 }
 
 #[unsafe(no_mangle)]
-unsafe extern "C" fn cv_host_parallel(host: *mut c_void, tasks: *mut RawTask, count: usize) -> c_int {
+unsafe extern "C" fn sb_host_parallel(host: *mut c_void, tasks: *mut RawTask, count: usize) -> c_int {
     // SAFETY: o shim passa um vetor de `count` tarefas preenchidas, que só esta thread usa.
     let tasks = unsafe { slice::from_raw_parts_mut(tasks, count) };
     let run = |host: &mut Host| {
@@ -540,20 +540,20 @@ unsafe extern "C" fn cv_host_parallel(host: *mut c_void, tasks: *mut RawTask, co
 }
 
 #[unsafe(no_mangle)]
-unsafe extern "C" fn cv_host_time_limit(host: *mut c_void, seconds: c_long) {
+unsafe extern "C" fn sb_host_time_limit(host: *mut c_void, seconds: c_long) {
     // SAFETY: contrato de `with_host`, cumprido pelo shim.
     unsafe { with_host(host, (), |host| watchdog::arm(host.interrupter, seconds)) }
 }
 
 #[unsafe(no_mangle)]
-unsafe extern "C" fn cv_host_stopping(host: *mut c_void) -> c_int {
+unsafe extern "C" fn sb_host_stopping(host: *mut c_void) -> c_int {
     let stopping = |host: &mut Host| host.source.is_some_and(|(inbox, _)| inbox.is_closed());
     // SAFETY: contrato de `with_host`, cumprido pelo shim.
     c_int::from(unsafe { with_host(host, false, stopping) })
 }
 
 #[unsafe(no_mangle)]
-unsafe extern "C" fn cv_host_log(message: *const c_char) {
+unsafe extern "C" fn sb_host_log(message: *const c_char) {
     // SAFETY: o PHP entrega um texto terminado em NUL.
     let message = unsafe { CStr::from_ptr(message) };
     log::line(format_args!("[php] {}", message.to_string_lossy()));
@@ -574,11 +574,11 @@ mod tests {
 $boot = uniqid();
 $handler = function () use ($boot) {
     while ($_SERVER['REQUEST_URI'] === '/laco');
-    while ($_SERVER['REQUEST_URI'] === '/espera' && !canivete_stopping());
+    while ($_SERVER['REQUEST_URI'] === '/espera' && !solobin_stopping());
     for ($index = 0; $index < 1000; $index++);
     echo $boot;
 };
-while (canivete_handle_request($handler)) {
+while (solobin_handle_request($handler)) {
     for ($index = 0; $index < 1000; $index++);
 }
 "#;
@@ -586,7 +586,7 @@ while (canivete_handle_request($handler)) {
     /// O PHP só sobe uma vez por processo.
     fn engine() -> Engine {
         static ENGINE: OnceLock<Engine> = OnceLock::new();
-        *ENGINE.get_or_init(|| Engine::start(c"canivete", "display_errors=0\n", false).unwrap())
+        *ENGINE.get_or_init(|| Engine::start(c"solobin", "display_errors=0\n", false).unwrap())
     }
 
     /// Apagada no fim do teste, também quando ele falha.
@@ -601,7 +601,7 @@ while (canivete_handle_request($handler)) {
 
     /// Um worker de verdade e a chave para interromper a thread dele a qualquer momento.
     fn worker(name: &str) -> (Pool, Interrupter, Folder) {
-        let folder = std::env::temp_dir().join(format!("canivete-{name}-{}", process::id()));
+        let folder = std::env::temp_dir().join(format!("solobin-{name}-{}", process::id()));
         fs::create_dir_all(&folder).unwrap();
         fs::write(folder.join("worker.php"), SCRIPT).unwrap();
         let engine = engine();

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Canivete;
+namespace Solobin;
 
 use Closure;
 

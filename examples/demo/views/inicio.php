@@ -4,17 +4,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= e(env('APP_NAME', 'Demo do Canivete')) ?></title>
+<title><?= e(env('APP_NAME', 'Demo do solobin')) ?></title>
 <style>
 :root { color-scheme: dark light; --fundo: #14171A; --superficie: #1D2227; --borda: #3A434B; --texto: #E9EDF0;
-  --suave: #A3AEB7; --destaque: #FF6B78; --cabo: #C81E3A;
+  --suave: #A3AEB7; --destaque: #FF6B78; --vermelho: #C81E3A;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; }
 @media (prefers-color-scheme: light) {
-  :root { --fundo: #F6F4EF; --superficie: #FFFFFF; --borda: #C9CED3; --texto: #1A1D20; --suave: #4A545C;
-    --destaque: #B3152F; --cabo: #B3152F; }
+  :root { --fundo: #F1F3F5; --superficie: #FFFFFF; --borda: #C9CED3; --texto: #1A1D20; --suave: #4A545C;
+    --destaque: #B3152F; --vermelho: #B3152F; }
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--fundo); color: var(--texto); border-top: 8px solid var(--cabo);
+body { margin: 0; background: var(--fundo); color: var(--texto); border-top: 8px solid var(--vermelho);
   font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 main { max-width: 64rem; margin: 0 auto; padding: 32px 16px 48px; display: grid; gap: 48px;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
@@ -32,7 +32,7 @@ label { flex-basis: 100%; }
 input, button { min-height: 44px; border-radius: 6px; font: inherit; }
 input { flex: 1; min-width: 0; padding: 0 12px; border: 1px solid var(--suave); background: var(--superficie);
   color: var(--texto); }
-button { padding: 0 20px; border: 0; background: var(--cabo); color: #fff; font-weight: 600; cursor: pointer; }
+button { padding: 0 20px; border: 0; background: var(--vermelho); color: #fff; font-weight: 600; cursor: pointer; }
 .error { margin: 0 0 16px; color: var(--destaque); font-weight: 600; }
 .empty { color: var(--suave); }
 </style>
@@ -40,7 +40,7 @@ button { padding: 0 20px; border: 0; background: var(--cabo); color: #fff; font-
 <body>
 <main>
 <section aria-labelledby="rotas">
-<h1 id="rotas"><?= e(env('APP_NAME', 'Demo do Canivete')) ?></h1>
+<h1 id="rotas"><?= e(env('APP_NAME', 'Demo do solobin')) ?></h1>
 <ul>
 <li><a href="/pedidos/42">/pedidos/42</a><span>Parâmetro com tipo, resposta em JSON</span></li>
 <li><a href="/relatorio">/relatorio</a><span>Duas funções ao mesmo tempo com parallel()</span></li>

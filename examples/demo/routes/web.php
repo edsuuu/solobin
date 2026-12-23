@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use App\Notes;
 use App\Report;
-use Canivete\Request;
-use Canivete\Route;
+use Solobin\Request;
+use Solobin\Route;
 
 Route::get('/', fn () => view('inicio', ['notes' => Notes::all()]));
 
