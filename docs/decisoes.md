@@ -321,7 +321,7 @@ O dono não gostou do nome anterior e pediu a troca em tudo. O nome é sempre em
 
 - **Sem compatibilidade com o nome anterior.** Não houve versão distribuída: namespace, funções nativas, `solobin.toml`, variáveis, seção do executável, marca do pacote (`SOLO1`), cache e marca da pasta de dados mudaram sem apelido. Executável gerado antes continua rodando sozinho, mas não divide cache com os novos.
 - **O prefixo das funções em C passou de duas letras do nome antigo para `sb_`.**
-- **`.php/minimo` é recompilado quando a pasta do projeto muda de lugar.** O `php-config` dele grava o caminho absoluto, e o `build.rs` quebraria apontando para a pasta antiga. O caminho entrou no `.pronto`. O `php-config` do completo já é relativo, então ele não foi recompilado.
+- **Os dois PHP são recompilados quando a pasta do projeto muda de lugar.** O caminho entrou no `.pronto` de cada um. No mínimo, o `php-config` grava o caminho absoluto, e o `build.rs` quebraria apontando para a pasta antiga. No completo o `php-config` é relativo, mas as bibliotecas gravam o caminho da compilação, e o nome antigo ia parar em todo executável de Laravel. A mudança no script também troca a chave do cache no CI.
 - **O desenho da página é outro** (`arquitetura.md`, "Página e direção visual"). As telas de exemplo e de erro mantêm a composição e trocam o fundo claro, de creme para cinza frio.
 - **O botão da abertura encaixa o desenho, não roda nada.** Por isso se chama "Montar"; a saída mostrada é a da sessão gravada no vídeo.
 - **O endereço do `git remote` local não foi trocado**: depende de renomear o repositório no GitHub, que é do dono.

@@ -25,7 +25,8 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 prefix=$root/.php/completo
 spc=$root/.php/spc
 tools=$root/.php/tools/bin
-stamp=$(echo "$EXTENSIONS $DOWNLOADS" | shasum -a 256)
+# As bibliotecas gravam o caminho absoluto da compilação: pasta que mudou de lugar pede outra.
+stamp=$(echo "$prefix $EXTENSIONS $DOWNLOADS" | shasum -a 256)
 
 if [ "$(cat "$prefix/.pronto" 2>/dev/null)" = "$stamp" ]; then
     exit 0

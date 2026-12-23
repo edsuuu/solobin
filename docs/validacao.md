@@ -2,20 +2,22 @@
 
 ## Troca de nome para solobin (23/12/2026)
 
-Conferida no mesmo Mac arm64, com carga entre 6 e 12. O PHP padrão foi recompilado porque a pasta do projeto mudou de lugar; o completo foi aproveitado.
+Conferida no mesmo Mac arm64, dividido com outras compilações. Os dois PHP foram recompilados porque a pasta do projeto mudou de lugar. A revisão achou o nome antigo nos executáveis do PHP completo, que tinha sido aproveitado; a tabela é da rodada depois da correção, menos `medir.sh`, `gravar-demo.sh` e o tempo do empacotamento, que são da anterior.
 
 | Comando | Resultado |
 |---|---|
 | `scripts/php-minimo.sh` | saiu 0; `php-config` aponta para a pasta atual |
+| `scripts/php-completo.sh` | saiu 0 em 836 s |
 | `scripts/prova.sh todos release` (PHP padrão) | saiu 0, 130 testes; avisa que o do Laravel ficou de fora |
-| `PHP_ROOT=.php/completo scripts/prova.sh todos` | saiu 0, 131 testes, com o do Laravel |
+| `PHP_ROOT=.php/completo scripts/prova.sh todos release` | saiu 0, 131 testes, com o do Laravel |
+| `strings -a` nos quatro binários de `target` e em um projeto novo empacotado com o completo, procurando o nome antigo | 0 ocorrências |
 | `solobin run scripts/conferir-completo.php` (binário completo) | cinco linhas `ok` |
 | `scripts/medir.sh` | 36.982 requisições por segundo, 20.000 sem falha |
 | `scripts/gravar-demo.sh` | saiu 0; `terminal.mp4` de 25 s e as três imagens refeitos e olhados |
 | `scripts/conferir-repo.sh --midia` | `aprovado` |
 | `examples/demo` empacotado três vezes | 13,5 MB em 61, 56 e 56 ms |
 
-A página foi aberta no Chrome sem janela em 375, 768 e 1440 px, claro e escuro, antes, durante e depois de encaixar as peças. Sem rolagem horizontal; menor contraste nos textos em HTML de 5,67 no escuro e 5,86 no claro. O botão recebe foco pelo Tab, com contorno visível, e responde ao Enter. Com movimento reduzido, encaixa na hora. As imagens estão em `docs/evidencias/design/`.
+A página foi aberta no Chrome sem janela em 375, 768 e 1440 px, claro e escuro, antes, durante e depois de encaixar as peças. Sem rolagem horizontal; menor contraste nos textos em HTML de 5,67 no escuro e 5,86 no claro. Abaixo de 640 px o código não quebra linha: só o bloco de "Começar" passa da largura em 375 px, e rola dentro da própria caixa. O botão recebe foco pelo Tab, com contorno visível, e responde ao Enter. Com movimento reduzido, encaixa na hora. As imagens estão em `docs/evidencias/design/`.
 
 Não testado: os workflows no repositório com o nome novo, o CI no Linux depois da troca, a página publicada, leitor de tela, Safari e Firefox.
 

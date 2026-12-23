@@ -63,7 +63,7 @@ O `scripts/php-completo.sh` usa o [StaticPHP](https://github.com/crazywhalecc/st
 - Baixa o `spc`, o `pkg-config` e as fontes de endereços fixos, confere o SHA-256 e entrega os arquivos ao `spc`. Não consulta a API do GitHub, então não há limite por hora nem `GITHUB_TOKEN`.
 - Não instala nada. O `spc doctor` não é chamado, porque instala pacotes pelo Homebrew sem perguntar. O Homebrew fica fora do `PATH`; só `autoconf` e `cmake` entram, por link em `.php/tools/bin`. Faltando um deles, o script sai com código 75.
 - Trabalha dentro de `.php/spc`, com duas compilações em paralelo. O log fica em `.php/completo.log`.
-- Se `.php/completo` já confere com a lista de extensões e downloads, não faz nada. Para refazer, apague `.php/completo`.
+- Se `.php/completo` já confere com a pasta do projeto e a lista de extensões e downloads, não faz nada. Para refazer, apague `.php/completo`.
 
 Tempo medido em um Mac arm64 de 8 núcleos dividido com outras compilações: 804 s no `spc` (15 min no total, com os downloads). O PHP foi 8 min disso e o OpenSSL, 2 min.
 
