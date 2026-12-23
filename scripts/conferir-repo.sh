@@ -1,11 +1,11 @@
 #!/bin/sh
 # Uso: scripts/conferir-repo.sh [--midia]
 # Confere arquivos de comunidade, workflows, página e exemplo. Usa a porta 4239 e o binário de release.
-# Com --midia, confere também as gravações de site/midia e, no Chrome sem janela, as lâminas da página.
+# Com --midia, confere também as gravações de site/midia e, no Chrome sem janela, a página.
 set -eu
 
 cd "$(dirname "$0")/.."
-binary=$PWD/target/$(basename "${PHP_ROOT:-.php/minimo}")/release/canivete
+binary=$PWD/target/$(basename "${PHP_ROOT:-.php/minimo}")/release/solobin
 
 fail() {
     echo "conferir-repo: $1" >&2
@@ -69,7 +69,7 @@ if curl -s -o /dev/null --max-time 2 "$url/"; then
 fi
 temporary=/private/tmp
 [ -d "$temporary" ] || temporary=/tmp
-work=$(mktemp -d "$temporary/canivete-XXXXXX")
+work=$(mktemp -d "$temporary/solobin-XXXXXX")
 server=
 finish() {
     if [ -n "$server" ]; then
@@ -84,9 +84,9 @@ trap 'exit 1' INT TERM
 # Em cópia, para o banco e o batimento não ficarem no repositório.
 cp -R examples/demo "$work/demo"
 rm -rf "$work/demo/storage" "$work/demo/.env"
-export CANIVETE_CACHE="$work/cache"
+export SOLOBIN_CACHE="$work/cache"
 cd "$work/demo"
-"$binary" check >/dev/null || fail "examples/demo não passa no canivete check"
+"$binary" check >/dev/null || fail "examples/demo não passa no solobin check"
 "$binary" serve --port 4239 >"$work/server.log" 2>&1 &
 server=$!
 tries=0
@@ -125,7 +125,7 @@ if [ "${1:-}" = --midia ]; then
     done
     seconds=$(ffprobe -v error -show_entries format=duration -of csv=p=0 site/midia/terminal.mp4)
     awk -v seconds="$seconds" 'BEGIN { exit !(seconds > 5) }' || fail "o vídeo tem só $seconds s"
-    node scripts/conferir-laminas.mjs "$work" || fail "a conferência das lâminas da página falhou"
+    node scripts/conferir-pagina.mjs "$work" || fail "a conferência da página falhou"
 fi
 
 echo "conferir-repo: aprovado"
