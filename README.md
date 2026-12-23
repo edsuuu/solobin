@@ -18,7 +18,7 @@ scp loja servidor:           # o servidor não precisa ter PHP
 
 Por enquanto, a partir do código. Testado em macOS arm64 e em Ubuntu 24.04 x86_64.
 
-Precisa de Rust 1.97.1, das Command Line Tools (`cc`, `make`) e de acesso à internet na primeira vez, para baixar o PHP de php.net e as crates.
+Precisa de Rust 1.97.1, de `cc` e `make` (no macOS, as Command Line Tools; no Ubuntu, também `pkg-config`, `libsqlite3-dev` e `libcurl4-openssl-dev`) e de acesso à internet na primeira vez, para baixar o PHP de php.net e as crates.
 
 ```sh
 git clone https://github.com/edsuuu/solobin
