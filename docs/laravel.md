@@ -89,4 +89,4 @@ Saem com `ETag` e `Cache-Control: no-cache`: o navegador guarda o arquivo e perg
 - **Modo worker.** O Laravel sobe a cada pedido. Para tê-lo na memória entre pedidos, use o FrankenPHP com Octane.
 - **Filas e agendador mantidos pelo Canivete.** `[[worker]]` não passa argumentos ao script, então não serve para `artisan queue:work`. `./loja run artisan queue:work` por fora inicia e termina com a fila vazia; com trabalho na fila não foi testado. `schedule:run` chama o `php` do sistema para as tarefas em segundo plano, e no servidor ele não existe.
 - **`parallel()`** é do framework do Canivete, que o modo clássico não carrega.
-- **Linux.** Não foi testado.
+- **Laravel no Linux.** Não foi testado: o PHP completo só é montado em macOS arm64.

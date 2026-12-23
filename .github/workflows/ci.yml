@@ -36,8 +36,8 @@ jobs:
           path: .php
           key: php-completo-${{ hashFiles('scripts/php-completo.sh') }}
       - run: rustup default 1.97.1
-      # A imagem do macOS não traz o autoconf.
-      - run: brew install autoconf
+      # A imagem do macOS não traz os dois.
+      - run: brew install autoconf composer
       - run: for tool in composer autoconf cmake; do command -v $tool || exit 1; done
       - run: scripts/php-completo.sh
       - run: PHP_ROOT=.php/completo scripts/prova.sh e2e sapi laravel
