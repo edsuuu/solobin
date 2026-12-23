@@ -1,0 +1,18 @@
+Canivete
+Copyright 2026 os autores do Canivete
+
+Licenciado sob a Apache License 2.0.
+
+Este executável traz, dentro dele, código de terceiros. Cada um mantém a sua licença, reproduzida a seguir:
+
+- PHP 8.5 (PHP License 3.01) e o código de outros autores que vem no fonte dele, com os avisos em licenses/php:
+  Zend Engine, PCRE2, Lexbor, uriparser, xxHash, timelib, libmbfl, libavifinfo, Mersenne Twister e outros. No
+  conjunto completo de extensões, também libbcmath e libmagic.
+- Trechos portados do FrankenPHP (MIT).
+- As crates de licenses/crates.txt.
+- A biblioteca padrão do Rust (MIT ou Apache 2.0), com os avisos em licenses/rust-std.txt.
+- laravel/serializable-closure 2.2.0 (MIT).
+- No conjunto completo de extensões, as bibliotecas de licenses/spc: curl, OpenSSL, libsodium, libxml2,
+  zlib, xz e GNU libiconv.
+
+This product includes PHP software, freely available from <http://www.php.net/software/>.

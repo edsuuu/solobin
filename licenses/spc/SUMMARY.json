@@ -1,0 +1,74 @@
+{
+    "artifacts": {
+        "curl": {
+            "license": "curl",
+            "dumped-at": "2026-12-23 01:26:42"
+        },
+        "libiconv": {
+            "license": "LGPL-2.0-or-later",
+            "dumped-at": "2026-12-23 01:26:42"
+        },
+        "libsodium": {
+            "license": "Custom",
+            "dumped-at": "2026-12-23 01:26:42"
+        },
+        "libxml2": {
+            "license": "MIT",
+            "dumped-at": "2026-12-23 01:26:42"
+        },
+        "openssl": {
+            "license": "OpenSSL",
+            "dumped-at": "2026-12-23 01:26:42"
+        },
+        "php-src": {
+            "license": "PHP-3.01",
+            "dumped-at": "2026-12-23 01:26:42"
+        },
+        "sqlite": {
+            "license": "Unlicense",
+            "dumped-at": "2026-12-23 01:26:42"
+        },
+        "xz": {
+            "license": "0BSD",
+            "dumped-at": "2026-12-23 01:26:42"
+        },
+        "zlib": {
+            "license": "Zlib-Custom",
+            "dumped-at": "2026-12-23 01:26:42"
+        }
+    },
+    "summary": {
+        "license-types": {
+            "0BSD": [
+                "xz"
+            ],
+            "Custom": [
+                "libsodium"
+            ],
+            "LGPL-2.0-or-later": [
+                "libiconv"
+            ],
+            "MIT": [
+                "libxml2"
+            ],
+            "OpenSSL": [
+                "openssl"
+            ],
+            "PHP-3.01": [
+                "php-src"
+            ],
+            "Unlicense": [
+                "sqlite"
+            ],
+            "Zlib-Custom": [
+                "zlib"
+            ],
+            "curl": [
+                "curl"
+            ]
+        },
+        "total-artifacts": 9,
+        "total-license-types": 9,
+        "last-updated": "2026-12-23 01:26:42"
+    }
+}

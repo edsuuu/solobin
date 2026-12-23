@@ -1,0 +1,21 @@
+name: Erro
+description: Algo não funciona como o README diz
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: Passos para reproduzir
+      description: Comandos e o menor código PHP que mostra o problema. Tire segredos e dados pessoais.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Esperado e obtido
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Saída de canivete version e o sistema
+      render: text
+    validations:
+      required: true

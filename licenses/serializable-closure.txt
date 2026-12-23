@@ -1,0 +1,27 @@
+laravel/serializable-closure 2.2.0, sem alterações, em php/vendor/serializable-closure/src.
+Origem: https://github.com/laravel/serializable-closure, commit 2bfb44e8af009b553ed2c060c94b0bc3c67b4769.
+SHA-256 da lista de somas dos arquivos: 8152c334e3bd142f732af27ce286f12fc6d41603161c24e8ec7e93346bb9248b
+Para conferir, em php/vendor/serializable-closure:
+  find src -type f | LC_ALL=C sort | xargs shasum -a 256 | shasum -a 256
+
+The MIT License (MIT)
+
+Copyright (c) Taylor Otwell
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

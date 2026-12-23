@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canivete: aplicação PHP em um executável só</title>
+<meta name="description" content="Runtime em Rust com PHP embutido, rotas no estilo do Laravel, parallel() em threads e um comando que gera um executável único.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='18' width='26' height='10' rx='5' fill='%23C81E3A'/%3E%3Cpath d='M7 18L23 4q5 2 5 7L12 20z' fill='%23B7C0C8'/%3E%3C/svg%3E">
+<link rel="preload" href="fontes/lilex-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header>
+<nav class="largura" aria-label="Seções">
+<strong>Canivete</strong>
+<a href="#recursos">Recursos</a>
+<a href="#php">O que o PHP tem de ruim</a>
+<a href="#comecar">Começar</a>
+<a href="https://github.com/edsuuu/canivete">GitHub</a>
+</nav>
+</header>
+<main id="conteudo">
+<div class="abertura largura">
+<div>
+<h1>PHP num arquivo só</h1>
+<p class="lede">Escreva rotas como no Laravel. <code>canivete build</code> põe o PHP, o servidor HTTP e a aplicação em um executável.</p>
+<svg class="canivete" viewBox="0 0 560 330" role="img" aria-labelledby="canivete-titulo">
+<title id="canivete-titulo">Um canivete aberto: o cabo é o arquivo gerado e as lâminas são os destinos. macOS arm64, gerado no Mac; Linux, gerado no Linux; ou outro runtime, com --stub.</title>
+<g class="lamina" style="--angulo:-40deg;--atraso:150ms"><path d="M96 244 L430 244 Q505 247 540 292 L96 292 Z"/><text x="228" y="276" font-size="22">macOS<tspan class="nota" dx="14" font-size="18">arm64, gere no Mac</tspan></text></g>
+<g class="lamina" style="--angulo:-24deg;--atraso:300ms"><path d="M96 244 L430 244 Q505 247 540 292 L96 292 Z"/><text x="240" y="276" font-size="22">Linux<tspan class="nota" dx="14" font-size="18">gere no Linux</tspan></text></g>
+<g class="lamina" style="--angulo:-9deg;--atraso:450ms"><path d="M96 244 L430 244 Q505 247 540 292 L96 292 Z"/><text x="312" y="275" font-size="20">--stub<tspan class="nota" dx="14" font-size="17">outro runtime</tspan></text></g>
+<rect class="cabo" x="20" y="242" width="330" height="84" rx="42"/>
+<circle cx="96" cy="284" r="9" fill="#fff"/>
+<text class="cabo-texto" x="132" y="282" font-size="30">./loja</text>
+<text class="cabo-texto nota" x="132" y="309" font-size="18">um arquivo, 13,5 MB</text>
+</svg>
+<p class="aviso">O servidor precisa ter o mesmo sistema e a mesma arquitetura de quem gerou o arquivo. Para Linux, gere em Linux ou passe <code>--stub</code>. Veja os <a href="https://github.com/edsuuu/canivete#limites-conhecidos">limites conhecidos</a>.</p>
+</div>
+<figure>
+<video controls muted playsinline preload="metadata" poster="midia/terminal.png" width="960" height="640" aria-label="Gravação do terminal: canivete new, dev, build e o executável respondendo em uma pasta vazia">
+<source src="midia/terminal.mp4" type="video/mp4">
+<a href="midia/terminal.mp4">Baixar a gravação do terminal</a>
+</video>
+<figcaption>Sessão real, gravada em um Mac arm64: projeto novo, modo de desenvolvimento, <code>build</code> e o executável sozinho em outra pasta.</figcaption>
+</figure>
+</div>
+
+<div id="recursos">
+<section class="recurso largura" aria-labelledby="rotas">
+<div>
+<h2 id="rotas">Rotas que você já conhece</h2>
+<p><code>Route::get</code>, parâmetros com tipo, grupos, middleware e controllers, sem <code>composer install</code>. Array vira JSON.</p>
+<p>Na rota do exemplo, <code>/pedidos/abc</code> responde 404.</p>
+</div>
+<div>
+<pre tabindex="0" aria-label="Exemplo de rotas"><code>use Canivete\Route;
+
+Route::get('/', fn () =&gt; view('inicio'));
+
+Route::get('/pedidos/{id}',
+    fn (int $id) =&gt; ['pedido' =&gt; $id]);</code></pre>
+<figure><img src="midia/app.png" width="960" height="540" loading="lazy" alt="Página do exemplo servida pelo executável: lista de rotas, formulário e duas notas gravadas em SQLite"><figcaption>O exemplo de <code>examples/demo</code>, servido pelo executável, com notas em SQLite.</figcaption></figure>
+</div>
+</section>
+
+<section class="recurso invertido largura" aria-labelledby="worker">
+<div>
+<h2 id="worker">A aplicação fica de pé</h2>
+<p>Cada thread sobe a aplicação uma vez e atende as requisições em laço. Exceção, <code>exit</code> ou estouro de memória viram 500 e o processo segue.</p>
+</div>
+<p class="medida">32.164<small>requisições por segundo na rota inicial de um projeto novo (<code>ab -k -c 32 -n 20000</code>), em um Mac arm64 de 8 núcleos dividido com outros trabalhos. Não é medida de uma aplicação com banco.</small></p>
+</section>
+
+<section class="recurso largura" aria-labelledby="paralelo">
+<div>
+<h2 id="paralelo">Duas funções ao mesmo tempo</h2>
+<p><code>parallel()</code> roda cada função em uma thread e devolve os resultados na mesma ordem. Ponha uma closure por linha: duas na mesma linha são recusadas.</p>
+<dl class="barras">
+<dt>Uma depois da outra</dt>
+<dd class="barra"><span style="--parte:72%" aria-hidden="true"></span><b>227 ms</b></dd>
+<dt>Com parallel()</dt>
+<dd class="barra paralela"><span style="--parte:43.5%" aria-hidden="true"></span><b>137 ms</b></dd>
+</dl>
+<p class="suave">Duas contagens de primos até 200 mil: mediana de 8 séries de 7 pedidos, em um Mac arm64 de 8 núcleos ocupado com outros trabalhos. O máximo possível com duas funções é a metade do tempo.</p>
+</div>
+<pre tabindex="0" aria-label="Exemplo de parallel"><code>[$vendas, $estoque] = parallel([
+    fn () =&gt; Report::primes(200_000),
+    fn () =&gt; Report::primes(200_000),
+]);</code></pre>
+</section>
+
+<section class="recurso invertido largura" aria-labelledby="fundo">
+<div>
+<h2 id="fundo">Trabalho de fundo sem Supervisor</h2>
+<p>Declare o script no <code>canivete.toml</code>. O runtime o mantém vivo e, no encerramento, <code>stopping()</code> passa a <code>true</code>.</p>
+</div>
+<div>
+<pre tabindex="0" aria-label="Configuração do worker de fundo"><code>[[worker]]
+name = "batimento"
+script = "workers/batimento.php"</code></pre>
+<pre tabindex="0" aria-label="Script do worker de fundo"><code>&lt;?php
+
+use function Canivete\stopping;
+
+while (!stopping()) {
+    file_put_contents(storage_path('batimento.txt'), time());
+    sleep(1);
+}</code></pre>
+</div>
+</section>
+
+<section class="recurso largura" aria-labelledby="binario">
+<div>
+<h2 id="binario">Um arquivo para copiar</h2>
+<p>O <code>build</code> não usa compilador: o runtime pronto recebe o projeto dentro dele. <code>.env</code>, <code>storage/</code> e bancos SQLite de desenvolvimento ficam de fora.</p>
+<p class="medida">60 ms<small>para empacotar o exemplo, de 13,5 MB, no mesmo Mac.</small></p>
+</div>
+<pre tabindex="0" aria-label="Gerar e levar para o servidor"><code>canivete build        # gera ./loja
+scp loja servidor:    # mesmo sistema e arquitetura
+./loja                # no servidor, sem PHP instalado</code></pre>
+</section>
+
+<section class="recurso invertido largura" aria-labelledby="erro">
+<div>
+<h2 id="erro">Erro com arquivo e linha</h2>
+<p><code>canivete dev</code> relê o código a cada requisição e mostra onde quebrou. Em <code>serve</code> e no executável, a resposta é um 500 sem caminhos.</p>
+</div>
+<figure><img src="midia/erro-dev.png" width="960" height="640" loading="lazy" alt="Página de erro do modo de desenvolvimento apontando a linha 45 de routes/web.php, onde falta a chave total"><figcaption>A rota <code>/erro</code> do exemplo.</figcaption></figure>
+</section>
+</div>
+
+<section class="secao largura" aria-labelledby="php">
+<h2 id="php">O que o PHP tem de ruim</h2>
+<table>
+<caption>O que o Canivete faz com cada problema, e o que continua sendo limite.</caption>
+<thead><tr><th scope="col">Problema</th><th scope="col">Estado</th><th scope="col">O que o Canivete faz</th><th scope="col">Limite que fica</th></tr></thead>
+<tbody>
+<tr><th scope="row">Publicar exige PHP, extensões, servidor web e FPM</th><td><span class="estado resolve">resolve</span></td><td>Um executável com o PHP, as extensões, o servidor HTTP e a aplicação</td><td>Só roda no mesmo sistema e arquitetura de quem gerou. No PHP padrão o servidor usa o SQLite e o curl do sistema</td></tr>
+<tr><th scope="row">Cada requisição sobe a aplicação do zero</th><td><span class="estado resolve">resolve</span></td><td>Worker persistente: sobe uma vez por thread</td><td>Estado estático ou global passa de uma requisição para a outra</td></tr>
+<tr><th scope="row">O código não roda em paralelo</th><td><span class="estado resolve">resolve</span></td><td><code>parallel()</code> em threads do sistema, uma por núcleo</td><td>Argumentos e retorno são copiados. Uma closure por linha</td></tr>
+<tr><th scope="row">Trabalho de fundo pede Supervisor, cron ou systemd</th><td><span class="estado resolve">resolve</span></td><td>Workers de fundo no <code>canivete.toml</code>, reiniciados com espera crescente</td><td>Sem fila persistente nem agendador</td></tr>
+<tr><th scope="row">Limite de tempo não é confiável</th><td><span class="estado resolve">resolve</span></td><td>Vigia com relógio de parede; a falha de uma requisição não derruba as outras</td><td>Chamada bloqueada no sistema só é interrompida quando retorna; o cliente recebe 504 antes</td></tr>
+<tr><th scope="row">Erro só aparece quando a linha executa em produção</th><td><span class="estado atenua">atenua</span></td><td><code>canivete check</code> compila tudo e o <code>build</code> recusa erro de sintaxe</td><td>Não há verificador de tipos</td></tr>
+<tr><th scope="row">Configuração espalhada em php.ini, FPM e servidor web</th><td><span class="estado resolve">resolve</span></td><td>Um <code>canivete.toml</code> com padrões de produção</td><td>Diretivas de php.ini continuam existindo, em <code>[php].ini</code></td></tr>
+<tr><th scope="row">Qualquer .php na pasta pública é executável</th><td><span class="estado resolve">resolve</span></td><td>Só o ponto de entrada executa; <code>public/</code> nunca entrega nem roda .php</td><td></td></tr>
+<tr><th scope="row">Instalar extensão exige pecl e compilador</th><td><span class="estado atenua">atenua</span></td><td>Dois conjuntos fixos, e o <code>build</code> recusa extensão que falte</td><td>Não carrega extensão dinâmica</td></tr>
+<tr><th scope="row">Uma requisição esperando I/O ocupa uma thread</th><td><span class="estado atenua">atenua</span></td><td>Pool de threads, fila limitada e 503 quando enche</td><td>Sem I/O assíncrono, WebSocket, SSE ou streaming</td></tr>
+<tr><th scope="row">Biblioteca padrão inconsistente e conversão implícita</th><td><span class="estado nao">não resolve</span></td><td>O projeto novo nasce com <code>strict_types</code></td><td>É a linguagem</td></tr>
+<tr><th scope="row">O código-fonte vai junto com a entrega</th><td><span class="estado nao">não resolve</span></td><td>Vai compactado dentro do executável</td><td>Não é proteção: quem tem o executável extrai o fonte</td></tr>
+<tr><th scope="row">JIT</th><td><span class="estado nao">não resolve</span></td><td>Não é ligado</td><td>Indisponível em PHP com threads no macOS ARM64</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="secao largura" aria-labelledby="comecar">
+<h2 id="comecar">Começar</h2>
+<p>Por enquanto a instalação é a partir do código, no macOS arm64, com Rust, <code>cc</code> e <code>make</code>.</p>
+<pre tabindex="0" aria-label="Comandos para começar"><code>git clone https://github.com/edsuuu/canivete &amp;&amp; cd canivete
+scripts/prova.sh release
+canivete="$PWD/target/minimo/release/canivete"
+"$canivete" new ../loja &amp;&amp; cd ../loja
+"$canivete" dev       # http://127.0.0.1:8000, Ctrl+C para parar
+"$canivete" build     # gera ./loja</code></pre>
+<p>Quem só quer servir Laravel rápido hoje fica melhor com o FrankenPHP e o Octane.</p>
+</section>
+</main>
+<footer>
+<div class="largura">
+<p>Antes de usar em produção, leia os <a href="https://github.com/edsuuu/canivete#limites-conhecidos">limites conhecidos</a>.</p>
+<p>Apache-2.0. A fonte dos títulos é a Lilex, sob a <a href="fontes/OFL.txt">SIL Open Font License</a>.</p>
+</div>
+</footer>
+</body>
+</html>

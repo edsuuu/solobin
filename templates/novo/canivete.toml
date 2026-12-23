@@ -1,0 +1,4 @@
+[server]
+listen = "127.0.0.1:8000"
+workers = 0 # 0 = um por núcleo
+queue = 128

@@ -1,0 +1,41 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  padrao:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bibliotecas do sistema
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libsqlite3-dev libcurl4-openssl-dev
+      - uses: actions/cache@v4
+        with:
+          path: .php
+          key: php-minimo-${{ matrix.os }}-${{ hashFiles('scripts/php-minimo.sh') }}
+      - run: rustup default 1.97.1
+      - run: scripts/php-minimo.sh
+      # No PHP padrão, "todos" deixa de fora só o teste do Laravel, que roda no job abaixo.
+      - run: scripts/prova.sh todos
+
+  completo:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .php
+          key: php-completo-${{ hashFiles('scripts/php-completo.sh') }}
+      - run: rustup default 1.97.1
+      - run: command -v composer autoconf cmake
+      - run: scripts/php-completo.sh
+      - run: PHP_ROOT=.php/completo scripts/prova.sh e2e sapi laravel
