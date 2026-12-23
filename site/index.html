@@ -76,7 +76,7 @@
 <p class="medida">60 ms<small>para empacotar o exemplo, de 13,5 MB, em um Mac arm64 dividido com outros trabalhos.</small></p>
 <pre tabindex="0" aria-label="Gerar e levar para o servidor"><code>solobin build       # gera ./loja
 scp loja servidor:  # mesmo sistema
-./loja              # sem instalar PHP</code></pre>
+./loja              # não pede PHP</code></pre>
 </div>
 <figure>
 <video controls muted playsinline preload="metadata" poster="midia/terminal.png" width="960" height="640" aria-label="Gravação do terminal: solobin new, dev, build e o executável respondendo em uma pasta vazia">
@@ -99,7 +99,8 @@ scp loja servidor:  # mesmo sistema
 <div>
 <pre tabindex="0" aria-label="Exemplo de rotas"><code>use Solobin\Route;
 
-Route::get('/', fn () =&gt; view('inicio'));
+Route::get('/',
+    fn () =&gt; view('inicio'));
 
 Route::get('/pedidos/{id}',
     fn (int $id) =&gt; ['pedido' =&gt; $id]);</code></pre>
@@ -150,7 +151,10 @@ script = "workers/batimento.php"</code></pre>
 use function Solobin\stopping;
 
 while (!stopping()) {
-    file_put_contents(storage_path('batimento.txt'), time());
+    file_put_contents(
+        storage_path('batimento.txt'),
+        time(),
+    );
     sleep(1);
 }</code></pre>
 </div>
@@ -191,13 +195,14 @@ while (!stopping()) {
 
 <section class="secao largura" aria-labelledby="comecar">
 <h2 id="comecar">Começar</h2>
-<p>Por enquanto a instalação é a partir do código, no macOS arm64, com Rust, <code>cc</code> e <code>make</code>.</p>
-<pre tabindex="0" aria-label="Comandos para começar"><code>git clone https://github.com/edsuuu/solobin &amp;&amp; cd solobin
+<p>Por enquanto a instalação é a partir do código, no macOS arm64 ou no Ubuntu 24.04 x86_64, com Rust, <code>cc</code> e <code>make</code>.</p>
+<pre tabindex="0" aria-label="Comandos para começar"><code>git clone https://github.com/edsuuu/solobin
+cd solobin
 scripts/prova.sh release
 solobin="$PWD/target/minimo/release/solobin"
 "$solobin" new ../loja &amp;&amp; cd ../loja
-"$solobin" dev       # http://127.0.0.1:8000, Ctrl+C para parar
-"$solobin" build     # gera ./loja</code></pre>
+"$solobin" dev    # Ctrl+C para parar
+"$solobin" build  # gera ./loja</code></pre>
 <p>Quem só quer servir Laravel rápido hoje fica melhor com o FrankenPHP e o Octane.</p>
 </section>
 </main>

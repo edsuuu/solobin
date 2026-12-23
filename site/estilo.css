@@ -45,7 +45,7 @@ code, pre { font-family: var(--mono); font-size: var(--t-1); }
 code { overflow-wrap: anywhere; }
 pre { margin: var(--e4) 0 0; padding: var(--e3); overflow-x: auto; background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); line-height: 1.7; }
 pre code { overflow-wrap: normal; }
-@media (max-width: 40rem) { pre { white-space: pre-wrap; } pre code { overflow-wrap: anywhere; } }
+@media (max-width: 40rem) { pre code { font-size: .8125rem; } }
 img, video { display: block; max-width: 100%; height: auto; border: 1px solid var(--borda); border-radius: var(--raio); }
 
 .largura { width: 100%; max-width: var(--largura); margin: 0 auto; padding: 0 var(--e3); }
@@ -194,6 +194,7 @@ tbody th { font-weight: 600; width: 26%; }
   tbody th { width: auto; }
   tr { border-top: 1px solid var(--borda); padding: var(--e3) 0; }
   th, td { border: 0; padding: var(--e1) 0; }
+  td:last-child:not(:empty)::before { content: "Limite: "; font-weight: 600; }
 }
 
 .secao { padding-top: var(--e6); }
