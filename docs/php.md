@@ -9,7 +9,7 @@ O Canivete liga contra um PHP ZTS com SAPI embed estática. Há dois conjuntos, 
 | Serve para | API, SQLite, chamadas HTTPS por curl | Laravel, openssl, sodium, MySQL |
 | Bibliotecas | do sistema (dinâmicas) | compiladas junto (estáticas) |
 | Precisa de | `cc` e `make` | `cc`, `make`, `autoconf` e `cmake` |
-| Sistema | macOS; o caminho de Linux existe, mas não foi testado | só macOS arm64 |
+| Sistema | macOS arm64 e Linux x86_64 (Ubuntu 24.04, no CI) | só macOS arm64 |
 
 ```sh
 scripts/prova.sh todos                                   # usa o padrão e deixa de fora só o teste do Laravel

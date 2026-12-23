@@ -9,6 +9,6 @@ Tarefas pequenas para quem está chegando. Abra uma issue dizendo qual vai pegar
 5. **Links simbólicos internos no `build`.** Hoje todos são recusados; aceitar os que apontam para dentro do projeto, sem ciclo (`src/bundle.rs`).
 6. **Argumentos em `[[worker]]`.** Permitiria rodar `artisan queue:work`.
 7. **Tirar do fio de rede a consulta ao disco de `public/`** (`src/http.rs`), medindo antes e depois.
-8. **Testar no Linux.** Rodar a suíte em Ubuntu x86_64, registrar o que falha e corrigir um caso.
+8. **Testar em outra distribuição.** Rodar a suíte em Fedora ou Alpine, registrar o que falha e corrigir um caso.
 9. **Extensão `intl` ou `gd` no PHP completo** (`scripts/php-completo.sh`, receita em `docs/php.md`).
 10. **Limite da conferência de closure.** Hoje também recusa a função que termina na linha em que outra de dentro começa (`php/Parallel.php`).

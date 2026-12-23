@@ -2,7 +2,7 @@
 
 Terceira rodada, feita do zero em 23/12/2026 sobre o commit `c5a90df`. macOS 27 ARM64, Rust 1.97.1, Mac de 8 núcleos dividido com outras compilações (carga entre 5 e 36).
 
-**Resultado:** 16 dos 17 critérios passaram. O 17 (Linux) não foi testado e espera a publicação. Os 8 bugs da rodada anterior estão corrigidos. Há 2 bugs novos, pequenos, e 3 observações sobre a página; nada impede o fluxo do README.
+**Resultado:** os 17 critérios passaram; o 17 (Linux), no CI. Os 8 bugs da rodada anterior estão corrigidos. Há 2 bugs novos, pequenos, e 3 observações sobre a página; nada impede o fluxo do README.
 
 ## Como foi feito
 
@@ -48,7 +48,7 @@ Terceira rodada, feita do zero em 23/12/2026 sobre o commit `c5a90df`. macOS 27 
 | 14 | Modo de desenvolvimento | passou | `dev`: 4 testes; à mão, `olá` virou `alterado` sem reiniciar; o `dev` mostra mensagem, arquivo e linha, e o `serve` só `Erro interno` |
 | 15 | Laravel no modo clássico | passou | `PHP_ROOT=.php/completo scripts/prova.sh todos` inclui o teste `laravel`; roteiro à mão abaixo |
 | 16 | Documentação | passou | o README levou ao binário rodando sem passo faltando, fora o `git clone`, que espera a publicação; traz tudo o que o critério pede, e existe `README.en.md` |
-| 17 | Linux | não testado | o CI só roda depois de publicar o repositório. Nada foi executado em Linux |
+| 17 | Linux | passou, no CI | `scripts/prova.sh todos` saiu 0 em Ubuntu 24.04 x86_64 no primeiro push |
 
 ### Laravel à mão
 
@@ -137,13 +137,12 @@ As mídias do repositório foram mantidas: a regravação desta rodada deu as me
 
 ## Não testado
 
-- Linux (critério 17), macOS Intel e Windows; execução de um binário feito com `--stub`.
-- `git clone` do GitHub, `scp` para outra máquina, página publicada e os workflows.
+- macOS Intel e Windows; execução de um binário feito com `--stub`.
+- `scp` para outra máquina.
 - Laravel com MySQL, Vite ou trabalho na fila.
 - Gatekeeper com binário baixado da internet.
 
 ## Aguarda o dono
 
-- Publicar o repositório: libera o `git clone` do README, o CI de Linux (critério 17) e o GitHub Pages.
 - Certificado Apple para assinar e notarizar.
 - Máquina Windows e aparelho Android para as etapas seguintes.

@@ -2,7 +2,7 @@
 
 A PHP runtime written in Rust: Laravel-style routes, `parallel()` on real threads, and `canivete build`, which produces a single executable containing PHP, the HTTP server and your application.
 
-The server needs the **same operating system and CPU architecture** as the machine that built the binary. Running on Linux has not been tested. Only macOS arm64 has.
+The server needs the **same operating system and CPU architecture** as the machine that built the binary. Tested on macOS arm64 and, in CI, on Ubuntu 24.04 x86_64.
 
 ```sh
 git clone https://github.com/edsuuu/canivete && cd canivete

@@ -14,11 +14,11 @@ jobs:
         os: [macos-15, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Bibliotecas do sistema
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y pkg-config libsqlite3-dev libcurl4-openssl-dev
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .php
           key: php-minimo-${{ matrix.os }}-${{ hashFiles('scripts/php-minimo.sh') }}
@@ -30,12 +30,14 @@ jobs:
   completo:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/cache@v4
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
         with:
           path: .php
           key: php-completo-${{ hashFiles('scripts/php-completo.sh') }}
       - run: rustup default 1.97.1
-      - run: command -v composer autoconf cmake
+      # A imagem do macOS não traz o autoconf.
+      - run: brew install autoconf
+      - run: for tool in composer autoconf cmake; do command -v $tool || exit 1; done
       - run: scripts/php-completo.sh
       - run: PHP_ROOT=.php/completo scripts/prova.sh e2e sapi laravel

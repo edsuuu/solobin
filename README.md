@@ -10,13 +10,13 @@ scp loja servidor:           # o servidor não precisa ter PHP
 ./loja                       # rode no servidor
 ```
 
-**O servidor precisa ter o mesmo sistema e a mesma arquitetura de quem gerou o binário.** O `build` diz o alvo (`gerado para macOS arm64`). Gerado no Mac, o arquivo não inicia em Linux (`Exec format error`). Para Linux, rode o `build` em Linux (na própria máquina ou no CI) ou passe `--stub` com um runtime de Linux. **A execução em Linux não foi testada.**
+**O servidor precisa ter o mesmo sistema e a mesma arquitetura de quem gerou o binário.** O `build` diz o alvo (`gerado para macOS arm64`). Gerado no Mac, o arquivo não inicia em Linux (`Exec format error`). Para Linux, rode o `build` em Linux (na própria máquina ou no CI) ou passe `--stub` com um runtime de Linux.
 
 [English](README.en.md)
 
 ## Instalação
 
-Por enquanto, a partir do código. Testado só em macOS arm64.
+Por enquanto, a partir do código. Testado em macOS arm64 e em Ubuntu 24.04 x86_64.
 
 Precisa de Rust 1.97.1, das Command Line Tools (`cc`, `make`) e de acesso à internet na primeira vez, para baixar o PHP de php.net e as crates.
 
@@ -36,7 +36,7 @@ canivete version
 | Extensões | `ctype`, `curl`, `filter`, `mbstring` (sem `mbregex`), `pdo`, `pdo_sqlite`, `phar`, `session`, `sqlite3`, `tokenizer` e as que todo PHP traz | as do padrão, mais `bcmath`, `dom`, `fileinfo`, `libxml`, `openssl`, `pdo_mysql`, `posix`, `simplexml`, `sockets`, `sodium`, `xml`, `xmlreader`, `xmlwriter`, `zlib` |
 | Bibliotecas | usa a `libsqlite3` e a `libcurl` do sistema | compiladas junto |
 | Precisa de | `cc`, `make` | `cc`, `make`, `autoconf`, `cmake` |
-| Sistema | macOS; no Linux não foi testado | só macOS arm64 |
+| Sistema | macOS arm64 e Linux x86_64 | só macOS arm64 |
 
 Com o padrão, o servidor de destino precisa ter `libsqlite3` e `libcurl` (no macOS já vêm; no Linux, instale). Para o completo:
 
@@ -211,7 +211,8 @@ O executável extrai o código em `~/Library/Caches/canivete` (macOS) ou `~/.cac
 | | |
 |---|---|
 | Testado em macOS arm64 | a suíte com o PHP padrão (sem o teste do Laravel, que pede o completo), o empacotamento, o exemplo, e Laravel 13 com SQLite no modo clássico com o PHP completo |
-| Não testado | execução em Linux, macOS Intel, `--stub` rodando de verdade, Laravel com MySQL, Vite ou fila, o workflow de CI |
+| Testado em Ubuntu 24.04 x86_64 | a suíte com o PHP padrão, no CI, com o executável gerado e rodado ali mesmo |
+| Não testado | outras distribuições, Linux arm64, macOS Intel, `--stub` rodando de verdade, Laravel com MySQL, Vite ou fila |
 | Fora da v1 | Windows, Android, TLS, HTTP/2, streaming, fila persistente |
 
 ## Participar
