@@ -1,0 +1,254 @@
+@font-face {
+  font-family: Lilex;
+  src: url(fonts/lilex-bold.woff2) format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --background: #D5DADF; --text: #14171A; --text-soft: #3F4850; --accent: #B3152F; --on-accent: #FFFFFF; --line: #98A4AD;
+  /* A chapa: a luz na borda de baixo do que está gravado e o fundo do que está fresado. */
+  --glint: rgb(255 255 255 / .55); --milled: #C9D0D6; --contact: rgb(20 23 26 / .5); --brush: .6;
+  /* As peças têm a mesma cor nos dois temas, e a gravação nelas também. */
+  --ink: #14171A; --ink-on-red: #FFFFFF;
+  --rod: linear-gradient(#59636C, #A3AEB7 12%, #F3F6F8 28%, #CDD5DB 44%, #818C95 76%, #4B545C);
+  --rod-red: linear-gradient(#7D0F22, #C81E3A 12%, #FF7383 24%, #CC2643 38%, #A81530 74%, #650A1A);
+  --display: Lilex, ui-monospace, Menlo, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --small: .9375rem; --body: 1.0625rem; --engraving: 1.125rem; --heading: 1.75rem;
+  --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px; --s5: 48px; --s6: 96px;
+  --radius: 2px; --edge: clamp(16px, 2.5vw, 48px);
+  --turn: cubic-bezier(.4, 0, .2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #14171A; --text: #E9EDF0; --text-soft: #A9B4BC; --accent: #FF5A72; --on-accent: #14171A; --line: #2F363C;
+    --glint: rgb(0 0 0 / .8); --milled: #0D0F11; --contact: #000; --brush: .16;
+  }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; background: var(--background); }
+body {
+  margin: 0; color: var(--text); font: var(--body)/1.6 var(--sans);
+}
+/* Aço escovado: ruído esticado em riscos horizontais de 1 px. */
+body::before { content: ""; position: fixed; z-index: -1; inset: 0; opacity: var(--brush);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='300'%3E%3Cfilter id='b' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.003 .8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .55 0 0 0 0 .6 .9 0 0 0 -.3'/%3E%3C/filter%3E%3Crect width='900' height='300' filter='url(%23b)'/%3E%3C/svg%3E"); }
+main:focus { outline: 0; }
+a { color: var(--accent); text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { margin: 0; font: 700 var(--heading)/1.15 var(--display); letter-spacing: -.02em; text-wrap: balance; }
+h3 { font-size: var(--engraving); letter-spacing: 0; }
+p { margin: var(--s3) 0 0; max-width: 38rem; }
+code, pre { font-family: var(--mono); font-size: .9em; }
+code { overflow-wrap: anywhere; }
+pre { margin: 0; padding: var(--s4); white-space: pre-wrap; background: var(--milled); border-radius: var(--radius); box-shadow: inset 0 1px 3px rgb(0 0 0 / .35), 0 1px 0 var(--glint); font-size: var(--small); line-height: 1.7; }
+pre code { font-size: inherit; }
+@media (max-width: 40rem) { pre { padding: var(--s3) 12px; } pre { font-size: .8125rem; } }
+figure { margin: 0; }
+img, video { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+video { aspect-ratio: 3 / 2; background: #14171A; }
+figcaption { margin-top: var(--s2); color: var(--text-soft); font-size: var(--small); }
+.soft { color: var(--text-soft); }
+.skip { position: absolute; z-index: 2; left: var(--edge); top: -10rem; padding: var(--s2) var(--s3); background: var(--background); }
+.skip:focus { top: var(--s2); }
+
+nav { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s4); padding: var(--s2) var(--edge); }
+nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); text-decoration: none; text-shadow: 0 1px 0 var(--glint); }
+nav a:hover { text-decoration: underline; }
+.brand { display: flex; align-items: center; gap: var(--s2); min-height: 44px; margin-right: auto; font: 700 1.25rem var(--display); text-shadow: 0 1px 0 var(--glint); }
+.brand circle { fill: var(--accent); }
+.brand path { fill: var(--background); }
+@media (max-width: 40rem) {
+  nav { justify-content: space-between; column-gap: var(--s2); font-size: var(--small); }
+  .brand { flex-basis: 100%; }
+}
+
+/* As três peças. O desenho tem 1200 de comprimento e estica até a caixa; os deslocamentos usam a mesma medida. */
+@property --php { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --http { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --app { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --ring { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --bolt { syntax: "<number>"; inherits: true; initial-value: 0; }
+.pieces { position: absolute; }
+.piece.php { transform: translateX(calc(var(--php) * 1px)); }
+.piece.http { transform: translateX(calc(var(--http) * 1px)); }
+.piece.app { transform: translateX(calc(var(--app) * 1px)); }
+/* A haste é da aplicação, mas mora no grupo do servidor, que a recorta no furo. */
+.shaft { transform: translateX(calc((var(--app) - var(--http)) * 1px)); }
+.socket { fill: #3D0510; transform: rotate(calc(var(--bolt) * 1turn)); }
+/* Oito aberturas em volta do anel: a que está de frente aparece inteira e as de trás somem. */
+.slot { --angle: calc(var(--ring) * 1turn + var(--step) * 45deg); transform: translateY(calc(sin(var(--angle)) * 118px)) scaleY(max(0, cos(var(--angle)))); }
+.slot rect { fill: #0F1214; }
+.slot path { stroke: #fff; stroke-opacity: .55; stroke-width: 1.5; }
+.groove { fill: none; stroke: #22282D; stroke-width: 3; }
+.groove-light { fill: none; stroke: #fff; stroke-opacity: .45; }
+
+.stage {
+  position: relative; isolation: isolate; container-type: size; height: clamp(20rem, 58svh, 42rem);
+  transition: --app 450ms var(--turn), --bolt 450ms var(--turn), --php 450ms var(--turn) 450ms, --http 450ms var(--turn) 450ms, --ring 450ms var(--turn) 450ms;
+}
+[data-state="joined"] .stage, .single { --php: 223; --http: 115; --app: -223; --ring: 1.5; --bolt: 1.5; }
+[data-state="joined"] .stage { transition: --php 450ms var(--turn), --http 450ms var(--turn), --ring 450ms var(--turn), --app 450ms var(--turn) 450ms, --bolt 450ms var(--turn) 450ms; }
+.stage::before { content: ""; position: absolute; z-index: -1; inset: calc(50% - 1px) 0 auto; height: 2px; background: repeating-linear-gradient(90deg, var(--text-soft) 0 26px, transparent 0 32px, var(--text-soft) 0 36px, transparent 0 42px); }
+.stage svg, .single svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 10px 6px var(--contact)); }
+
+.engraved { position: absolute; margin: 0; max-width: 12ch; color: var(--ink); font: 700 var(--engraving)/1.25 var(--display); letter-spacing: .02em; text-align: center; text-shadow: 0 1px 0 rgb(255 255 255 / .6); }
+.stage .engraved { left: calc(var(--at) / 1200 * 100%); top: var(--across); translate: calc(-50% + var(--shift, 0) * 100cqw / 1200) -50%; }
+.stage h1, .name { text-transform: uppercase; }
+.stage h1 { --at: 190; --across: 42%; --shift: var(--php); }
+.name { --across: 66%; transition: opacity 150ms 750ms, visibility 150ms 750ms; }
+.name.php { --at: 190; --shift: var(--php); }
+.name.http { --at: 583; --shift: var(--http); max-width: 10ch; }
+.name.app { --at: 1066; --shift: var(--app); max-width: 10ch; color: var(--ink-on-red); text-shadow: 0 -1px 0 rgb(0 0 0 / .4); }
+.file { --at: 190; --across: 66%; --shift: var(--php); opacity: 0; visibility: hidden; transition: opacity 150ms, visibility 150ms; }
+.engraved b { display: block; font-size: var(--heading); line-height: 1.1; }
+[data-state="joined"] .name { opacity: 0; visibility: hidden; transition: opacity 150ms, visibility 150ms; }
+[data-state="joined"] .file { opacity: 1; visibility: visible; transition: opacity 150ms 750ms, visibility 150ms 750ms; }
+@media (max-width: 74.99rem) { .name { font-size: 1rem; } }
+@media (min-width: 75rem) { .stage h1 { max-width: none; white-space: nowrap; } }
+
+/* Em pé, as peças ficam empilhadas no mesmo eixo: o PHP em cima, a aplicação embaixo. */
+@media (max-width: 56.24rem) {
+  .stage { width: min(100%, 36rem); height: clamp(36rem, 100svh - 12rem, 50rem); margin: 0 auto; }
+  .stage::before { inset: 0 auto 0 calc(50% - 1px); width: 2px; height: auto; background: repeating-linear-gradient(var(--text-soft) 0 26px, transparent 0 32px, var(--text-soft) 0 36px, transparent 0 42px); }
+  .stage svg { position: absolute; width: 100cqh; height: 100cqw; transform-origin: 0 0; transform: translateX(100cqw) rotate(90deg); filter: drop-shadow(8px 0 6px var(--contact)); }
+  .stage .engraved { left: 50%; top: calc(var(--at) / 1200 * 100%); translate: -50% calc(-50% + var(--shift, 0) * 100cqh / 1200); }
+  .stage h1 { --at: 152; }
+  .name.php { --at: 262; }
+  .file { --at: 252; }
+  .file b { font-size: 1.375rem; }
+  .name.http { --at: 488; max-width: none; }
+  .name.app { --at: 1070; }
+}
+
+.build { display: flex; align-items: center; gap: var(--s2) var(--s4); padding: var(--s3) var(--edge); }
+.command { flex: 1; min-width: 0; margin: 0; max-width: none; font: var(--body)/1.5 var(--mono); overflow-wrap: anywhere; }
+.command > span { display: inline-block; }
+.command > span:first-child:not(:last-child) { color: var(--text-soft); }
+.command b { color: var(--accent); }
+.cursor { display: inline-block; width: .6em; height: 1.15em; margin-left: .25em; vertical-align: text-bottom; background: var(--text); animation: blink 1s steps(1) 4; }
+@keyframes blink { 50% { opacity: 0; } }
+button { flex: none; min-width: 9.5rem; min-height: 48px; padding: 0 var(--s3); border: 0; border-radius: var(--radius); background: var(--accent); color: var(--on-accent); font: 700 var(--body) var(--display); cursor: pointer; box-shadow: 0 2px 3px -1px var(--contact); }
+button:hover { background: color-mix(in srgb, var(--accent) 88%, var(--text)); }
+button:active { transform: translateY(1px); box-shadow: none; }
+button[aria-disabled="true"] { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--text-soft); cursor: progress; }
+.output { margin: 0; padding: 0 var(--edge); max-width: none; color: var(--text-soft); font: var(--small)/1.6 var(--mono); overflow-wrap: anywhere; }
+.opening .output { min-height: 2lh; }
+.intro { display: grid; gap: var(--s3) var(--s5); padding: var(--s3) var(--edge) 0; }
+.intro p { margin: 0; }
+.lede { font-size: 1.25rem; line-height: 1.45; }
+.lede + p { color: var(--text-soft); font-size: var(--small); }
+@media (min-width: 56.25rem) {
+  .intro { grid-template-columns: 1fr 1fr; align-items: end; }
+  .lede + p { justify-self: end; }
+}
+@media (max-width: 40rem) {
+  .command { font-size: .875rem; }
+  .build { gap: var(--s2); }
+  button { min-width: 8rem; padding: 0 var(--s2); font-size: var(--small); }
+  .opening .output { min-height: 3lh; }
+}
+/* No celular o botão acompanha a rolagem enquanto as peças estão na tela. */
+@media (max-width: 56.24rem) and (min-height: 32rem) {
+  .opening .build { position: sticky; bottom: 0; z-index: 1; background: var(--background); border-top: 1px solid var(--line); }
+}
+
+section { padding: var(--s6) var(--edge) 0; }
+section > *, .heading > *, .pair > *, .parts > * { min-width: 0; }
+.heading { display: grid; gap: var(--s3) var(--s5); }
+.heading p:first-child, .heading > p { margin-top: 0; }
+.pair { display: grid; gap: var(--s4); margin-top: var(--s4); }
+.pair pre { display: grid; align-content: center; }
+@media (min-width: 56.25rem) {
+  .pair pre { font-size: clamp(.875rem, 1.35vw, 1.5rem); }
+  .heading { grid-template-columns: 1fr 1fr; align-items: start; }
+  .pair { grid-template-columns: 5fr 7fr; }
+}
+
+/* Barra com as três peças na proporção do desenho; a que faz o serviço fica vermelha. */
+.where { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); color: var(--text-soft); font-size: var(--small); }
+.where span { display: flex; gap: 3px; width: 9rem; height: 12px; }
+.where i { background: var(--rod); }
+.where i:nth-child(1) { flex: 304; }
+.where i:nth-child(2) { flex: 232; }
+.where i:nth-child(3) { flex: 144; }
+[data-part="php"] i:nth-child(1), [data-part="http"] i:nth-child(2), [data-part="app"] i:nth-child(3), [data-part="all"] i { background: var(--rod-red); }
+
+.parts { display: grid; gap: var(--s4) 0; margin-top: var(--s4); }
+.parts > div { padding-right: var(--s4); }
+.parts > div::before { content: ""; display: block; height: 14px; margin: 0 calc(var(--s4) * -1) var(--s3) 0; background: var(--rod); }
+.parts > div:last-child::before { background: var(--rod-red); }
+@media (min-width: 56.25rem) {
+  .parts { grid-template-columns: 38fr 27fr 35fr; }
+  .parts > div:not(:last-child)::before { margin-right: calc(var(--s4) * -1 + 3px); }
+}
+
+.copy { display: grid; gap: var(--s4) var(--s5); }
+@media (min-width: 56.25rem) { .copy { grid-template-columns: 5fr 7fr; align-items: center; } }
+.steps { margin: var(--s4) 0 0; padding: 0; list-style: none; }
+.steps li { padding: var(--s2) 0; border-top: 1px solid var(--line); }
+.steps code { color: var(--text); font-weight: 600; }
+.steps li { color: var(--text-soft); }
+
+.workers { display: grid; gap: var(--s3) var(--s5); align-items: end; }
+.workers > p { margin-top: 0; }
+.number { font: 700 clamp(4.75rem, 23vw, 24rem)/.8 var(--display); letter-spacing: -.06em; max-width: none; text-shadow: 0 2px 0 var(--glint); }
+.unit { color: var(--text-soft); font-size: var(--small); }
+.workers .heading { margin-top: var(--s4); }
+@media (min-width: 56.25rem) {
+  .workers { grid-template-columns: auto minmax(0, 1fr); }
+  .workers .heading { grid-column: 1 / -1; }
+}
+
+.rods { margin: var(--s4) 0; }
+.rods dt { margin-top: var(--s3); }
+.rods dd { position: relative; margin: var(--s1) 0 0; width: var(--share); height: 72px; background: var(--rod); }
+.rods dd:last-child { background: var(--rod-red); }
+.rods b { position: absolute; right: var(--s3); bottom: 24px; color: var(--ink); font: 700 var(--engraving)/1 var(--display); }
+.rods dd:last-child b { color: var(--ink-on-red); }
+
+@media (min-width: 56.25rem) { .halves { display: grid; grid-template-columns: 1fr 1fr; } .halves section + section { padding-left: 0; } }
+.halves pre, .halves figure { margin-top: var(--s4); }
+
+table { width: 100%; margin-top: var(--s4); border-collapse: collapse; }
+caption { padding-bottom: var(--s3); color: var(--text-soft); text-align: left; }
+th, td { padding: var(--s3) var(--s4) var(--s3) 0; border-top: 1px solid var(--line); vertical-align: top; text-align: left; }
+th:last-child, td:last-child { padding-right: 0; }
+thead th { border-top: 0; color: var(--text-soft); font-size: var(--small); font-weight: 600; }
+tbody th { width: 28%; font-weight: 600; }
+.solved, .eased, .unsolved { font: 700 var(--small)/1.8 var(--display); white-space: nowrap; }
+.eased { color: var(--text-soft); }
+.unsolved { color: var(--accent); }
+@media (max-width: 56.24rem) {
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table, caption, tbody, tr, th, td { display: block; }
+  tbody th { width: auto; }
+  tr { padding: var(--s3) 0; border-top: 1px solid var(--line); }
+  th, td { padding: var(--s1) 0; border: 0; }
+  td:last-child:not(:empty)::before { content: "Limite: "; font-weight: 600; }
+}
+
+/* O fim da página é a peça montada, de uma borda à outra. */
+.closing { padding-inline: 0; }
+.closing h2, .closing > .heading { margin-inline: var(--edge); }
+.single { position: relative; height: clamp(9rem, 26vw, 28rem); margin-top: var(--s4); }
+.single .engraved { left: 23.5%; top: 50%; translate: -50% -50%; }
+.closing > .build { margin-top: var(--s3); }
+.closing > .output { min-height: 1lh; }
+.closing > .heading { margin-top: var(--s4); }
+.closing .steps { margin-top: 0; }
+@media (max-width: 40rem) { .single .engraved b { font-size: 1.25rem; } .closing .build { flex-wrap: wrap; } .closing .command { flex-basis: 100%; } }
+
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2) var(--s5); margin-top: var(--s6); padding: var(--s4) var(--edge) var(--s5); border-top: 1px solid var(--line); color: var(--text-soft); font-size: var(--small); }
+footer p { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .stage, .stage *, .cursor { animation: none !important; transition: none !important; }
+}

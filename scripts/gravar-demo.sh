@@ -1,6 +1,6 @@
 #!/bin/sh
 # Uso: scripts/gravar-demo.sh
-# Grava site/midia com o binário de release na porta 4239. Precisa de node 22+, ffmpeg e Google Chrome (ou $CHROME).
+# Grava site/media com o binário de release na porta 4239. Precisa de node 22+, ffmpeg e Google Chrome (ou $CHROME).
 # Nesta máquina, sob a fila de tela. Nada da tela é capturado: o Chrome roda sem janela.
 set -eu
 
