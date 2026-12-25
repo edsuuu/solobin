@@ -312,7 +312,7 @@ Os três casos foram reproduzidos por teste antes da correção.
 - **A primeira extração avisa no stderr, em qualquer comando do executável.** O stdout de `./loja run` continua só do script.
 - **Uma extração por vez no cache, com trava na própria pasta.** Com a trava, `<pasta>.tmp-*` só pode ser sobra de quem foi morto, e a próxima execução a apaga. Olhar se o PID existe erraria entre contêineres que dividem o cache. Só sai a sobra da mesma versão e instalação. Se o sistema de arquivos não aceita trava, vale o comportamento antigo.
 - **O vídeo sai de um `bash` só.** `scripts/gravar.mjs` manda ao `bash` a mesma variável que desenha, e para se um comando falhar. A única linha fora do vídeo encerra o servidor depois do fim.
-- **As barras de `parallel()` dividem uma linha do tempo**, então a proporção é a dos números em qualquer ponto da rolagem; `scripts/conferir-pagina.mjs` confere.
+- **As barras de `parallel()` dividem uma linha do tempo**, então a proporção é a dos números em qualquer ponto da rolagem. (Trocado em 25/12/2026: as barras ficaram paradas, e quem confere é `qa/page.spec.ts`.)
 - **O título deixou de prometer metade do tempo.** Os 83 e 42 ms não se repetiram. Medido de novo com o binário de release e a carga do Mac entre 9 e 35: oito séries de 7 pedidos, medianas de 214 a 246 ms em série e de 117 a 151 ms com `parallel()`. A página mostra a mediana das oito, 227 e 137 ms.
 
 ## Troca de nome para solobin (23/12/2026)
@@ -325,3 +325,18 @@ O dono não gostou do nome anterior e pediu a troca em tudo. O nome é sempre em
 - **O desenho da página é outro** (`arquitetura.md`, "Página e direção visual"). As telas de exemplo e de erro mantêm a composição e trocam o fundo claro, de creme para cinza frio.
 - **O botão da abertura encaixa o desenho, não roda nada.** Por isso se chama "Montar"; a saída mostrada é a da sessão gravada no vídeo.
 - **O endereço do `git remote` local não foi trocado**: depende de renomear o repositório no GitHub, que é do dono.
+
+## Página: título gravado e peças na largura toda (25/12/2026)
+
+O dono achou as páginas do programa parecidas demais. A ficha deste projeto em `../programa/DESIGN.md` manda na composição; as três peças, o aço, o vermelho, a Lilex e o texto ficaram.
+
+- **As peças foram redesenhadas com outras medidas**, para caber "SUA APLICAÇÃO" na cabeça do parafuso e o título no corpo do PHP. São três desenhos em um eixo só, esticados até a caixa (`preserveAspectRatio="none"`), em vez de um deitado e outro em pé.
+- **O título continua na peça depois de montar.** Só os nomes das peças saem, e no lugar de "PHP 8.5" entram `./loja` e 13,5 MB.
+- **O desenho em pé vale até 899 px**, não só no celular: entre 640 e 899 px, "APLICAÇÃO" não caberia na cabeça do parafuso. No celular deitado, por isso, as peças pedem rolagem.
+- **O escovado é ruído esticado, não listra.** Risco regular de 1 px virava uma pauta. No claro ele parou em 60% para o link vermelho não cair de 4,5:1 no pior pixel.
+- **O claro virou o tema padrão**, como na ficha; o escuro segue o sistema.
+- **O fim da página tem um comando para copiar**, que é o do README até o `prova.sh release`, e quatro passos no lugar do bloco de terminal.
+- **Saíram as animações ligadas à rolagem e a de entrada.** O único movimento da página é o das peças, mais o cursor, que pisca quatro vezes e para.
+- **Código não rola de lado**: no celular a linha comprida quebra. Por isso o bloco deixou de receber foco.
+- **Arquivos de `site/` em inglês** (`styles.css`, `fonts/`, `media/`). Os scripts de gravação foram apontados para lá, mas não foram rodados de novo.
+- **`qa/` no lugar de `scripts/conferir-pagina.mjs`.** O Playwright cobre o que ele conferia, em três navegadores, e roda no CI. `scripts/chrome.mjs` fica, porque a gravação usa.

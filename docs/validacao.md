@@ -1,5 +1,19 @@
 # Validação (QA)
 
+## Página com o título gravado na peça (25/12/2026)
+
+Só a página e o design system mudaram; o produto não foi compilado de novo. macOS arm64, um navegador por vez.
+
+| Comando | Resultado |
+|---|---|
+| `cd qa && npx playwright test --workers=1` | 309 passaram, em Chromium, Firefox e WebKit |
+| `WIDE_FONT=1 npx playwright test --project=chromium --workers=1` (Verdana no lugar da fonte do sistema) | 103 passaram |
+| `sh scripts/conferir-repo.sh` (com o binário de `release` que já existia) | `aprovado` |
+
+A primeira dobra foi aberta e olhada em 320, 375, 768, 1024, 1440 e 1920 px; a página inteira, em 375, 768, 1440 e 1920 px. As imagens estão em `docs/evidencias/design/` (`fold`, `joining`, `joined`, `page` e `design-system`). A dobra também foi vista em cinza e em cinza invertido, com 360 px de largura.
+
+Não testado: o job `pagina` no Linux do GitHub, a página publicada, leitor de tela, aparelho de verdade e os scripts de gravação depois da troca de `site/midia` por `site/media`. O trecho que `tests/fundo.rs` lê da página continua igual, mas o teste em Rust não rodou.
+
 ## Troca de nome para solobin (23/12/2026)
 
 Conferida no mesmo Mac arm64, dividido com outras compilações. Os dois PHP foram recompilados porque a pasta do projeto mudou de lugar. A revisão achou o nome antigo nos executáveis do PHP completo, que tinha sido aproveitado; a tabela é da rodada depois da correção, menos `medir.sh`, `gravar-demo.sh` e o tempo do empacotamento, que são da anterior.

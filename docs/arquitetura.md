@@ -311,40 +311,17 @@ Medido no protótipo descartável (macOS 27.2 ARM64, PHP 8.5.14 ZTS, Rust 1.97.1
 
 ## Página e direção visual
 
-A única tela do produto além do terminal é a página de erro do modo `dev`. A página do projeto fica em `site/`, HTML e CSS sem build, sem pedido para fora e sem JavaScript obrigatório.
+A única tela do produto além do terminal é a página de erro do modo `dev`. A página do projeto fica em `site/`, HTML, CSS e um `page.js` pequeno, sem build, sem pedido para fora e sem JavaScript obrigatório.
 
-**Ideia.** O executável é uma peça de aço em três partes. A primeira dobra traz a vista explodida: o corpo do PHP, com rosca (as threads), o anel do servidor HTTP, com aberturas (as portas), e o parafuso vermelho da aplicação, que atravessa os dois. O botão ao lado de `solobin build` encaixa as três e os rótulos viram um só, `./loja`, com o tamanho do arquivo; o mesmo botão desmonta. Pelas aberturas do servidor se vê a aplicação dentro. Vermelho é sempre a aplicação ou a parte de que se fala: embaixo de cada título, três barras nas proporções do desenho mostram qual peça faz aquilo. O símbolo é a cabeça do parafuso vista de frente, com o sextavado.
+**Ideia.** A página é uma chapa de aço escovado e o executável é uma peça em três partes: o corpo do PHP, com rosca (as threads), o anel do servidor HTTP, com aberturas (as portas), e o parafuso vermelho da aplicação, que atravessa o anel. Na primeira dobra as três tomam a largura da tela, soltas no mesmo eixo, e o título está gravado no corpo do PHP, com 18 px. "Montar" rosqueia as três, e a peça única traz gravados `./loja` e o tamanho do arquivo. Vermelho é a aplicação, a ação ou a parte de que se fala: embaixo de cada título, três barras nas proporções do desenho mostram qual peça faz aquilo.
 
-Logo abaixo vem a sessão real do terminal em vídeo e, depois, um trecho por recurso com código e número medido. A tabela do que o PHP tem de ruim aparece inteira, com o estado de cada linha. A página de erro do `dev` usa os mesmos tokens.
+**Seções.** Peças, um arquivo para copiar, rotas, workers em número, `parallel()` em barras, trabalho de fundo e erro lado a lado, a tabela do que o PHP tem de ruim e, no fim, a peça montada de uma borda à outra com o comando de instalação.
 
-**Desenho.** SVG no próprio HTML: as peças ficam uma vez em `<defs>` e servem ao desenho deitado e ao em pé (até 767 px). O movimento é CSS, em propriedades registradas com `@property`; o JavaScript só troca `data-estado`. Sem ele, as peças ficam separadas e a saída do `build` aparece. A haste da aplicação é desenhada no grupo do servidor, recortada no furo e nas aberturas, para entrar de verdade na peça.
+**Desenho.** SVG no próprio HTML: as peças ficam uma vez em `<defs>` e servem à abertura e ao fim da página. O desenho tem 1200 unidades de comprimento e estica até a caixa; abaixo de 900 px, o mesmo SVG gira e as peças ficam empilhadas. O que está gravado é texto em HTML por cima, na mesma medida. O movimento é CSS, em propriedades registradas com `@property`: em 450 ms o anel dá 1,5 volta e entra no PHP, e em mais 450 ms o parafuso dá 1,5 volta e fecha. O JavaScript só troca `data-state` e o texto do botão. Sem ele, as peças ficam separadas e a saída do `build` aparece. A haste da aplicação é desenhada no grupo do servidor, recortada no furo e na abertura, para entrar de verdade na peça.
 
-**Tokens.**
+**Tokens e componentes.** Ficam em `site/styles.css` e aparecem funcionando em `docs/design-system.html`, que usa o mesmo CSS e o mesmo JavaScript. O claro é o tema padrão; o escuro segue o sistema. A página de erro do `dev` tem as próprias cores e não mudou.
 
-```css
-:root {
-  --fundo: #14171A;        --superficie: #1D2227;     --borda: #3A434B;
-  --texto: #E9EDF0;        /* 15,3:1 sobre --fundo */
-  --texto-suave: #A3AEB7;  /* 8,0:1 */
-  --destaque: #FF6B78;     /* texto e links, 6,5:1 */
-  --vermelho: #C81E3A;     /* preenchimento; texto branco em cima, 5,7:1 */
-  --aco: #98A4AD;          /* peças e barras; não leva texto */
-  --ok: #7FD1AE;           --aviso: #F2C14E;
-  --fonte: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
-  --t-1: 0.875rem; --t0: 1rem; --t1: 1.25rem; --t2: 1.75rem; --t3: 2.75rem;
-  --e1: 4px; --e2: 8px; --e3: 16px; --e4: 24px; --e5: 48px; --e6: 96px;
-  --raio: 6px;             --largura: 76rem;
-  --mov: 240ms cubic-bezier(.2, .7, .2, 1);
-}
-@media (prefers-color-scheme: light) {
-  :root { --fundo: #F1F3F5; --superficie: #FFFFFF; --borda: #C9CED3;
-          --texto: #1A1D20; --texto-suave: #4A545C; --destaque: #B3152F; --vermelho: #B3152F;
-          --ok: #0F6B4A; --aviso: #7A5300; --aco: #87939C; }
-}
-```
-
-Contrastes calculados no planejamento; todos passam AA para texto. `--borda` é só decorativa. Foco visível com contorno de 2 px em `--destaque`. As barras de cada título se encostam com a rolagem. Com `prefers-reduced-motion: reduce`, tudo aparece parado e o botão encaixa as peças na hora. `scripts/conferir-pagina.mjs` confere o encaixe, o contraste e a rolagem horizontal. Tudo navegável por teclado; o vídeo tem controles e não toca sozinho com som.
+**Teste.** `qa/page.spec.ts` roda no Playwright, em Chromium, Firefox e WebKit: `cd qa && npm ci && npx playwright install && npm test`. Confere a página e o design system de 320 a 1920 px, nos dois temas, com e sem movimento reduzido: rolagem lateral, texto cortado ou sobreposto, tamanho dos alvos, contraste (no pixel, para o que está em cima do aço), encaixe das peças, teclado e página sem JavaScript.
 
 ## Etapas seguintes
 

@@ -2,6 +2,10 @@
 
 Runtime de PHP em Rust, com rotas no estilo do Laravel, `parallel()` em threads e um comando que gera um executável único com o PHP, o servidor HTTP e a aplicação dentro.
 
+![Página do solobin: três peças de aço soltas no mesmo eixo, o PHP com o título gravado, o servidor HTTP e a aplicação em vermelho](docs/evidencias/design/fold-1440-light.jpg)
+
+![As três peças rosqueadas em uma só, com ./loja e 13,5 MB gravados](docs/evidencias/design/joined-1440-light.jpg)
+
 ```sh
 solobin new loja && cd loja
 solobin dev                  # http://127.0.0.1:8000, relê o código a cada requisição
@@ -217,8 +221,8 @@ O executável extrai o código em `~/Library/Caches/solobin` (macOS) ou `~/.cach
 
 ## Participar
 
-[Guia de contribuição](CONTRIBUTING.md), [primeiras tarefas](docs/primeiras-tarefas.md), [código de conduta](CODE_OF_CONDUCT.md) e [segurança](SECURITY.md).
+[Guia de contribuição](CONTRIBUTING.md), [design system da página](docs/design-system.html), [primeiras tarefas](docs/primeiras-tarefas.md), [código de conduta](CODE_OF_CONDUCT.md) e [segurança](SECURITY.md).
 
 ## Licença
 
-[Apache-2.0](LICENSE). O executável leva código de terceiros com as licenças deles, inclusive o que vem dentro do fonte do PHP (PCRE2, Lexbor, uriparser, xxHash e outros): veja [NOTICE](NOTICE) e [licenses/](licenses), ou rode `solobin licenses`. Quem recebe o seu binário vê o mesmo com `./loja licenses`. A fonte da página é a Lilex, sob [SIL OFL](site/fontes/OFL.txt).
+[Apache-2.0](LICENSE). O executável leva código de terceiros com as licenças deles, inclusive o que vem dentro do fonte do PHP (PCRE2, Lexbor, uriparser, xxHash e outros): veja [NOTICE](NOTICE) e [licenses/](licenses), ou rode `solobin licenses`. Quem recebe o seu binário vê o mesmo com `./loja licenses`. A fonte da página é a Lilex, sob [SIL OFL](site/fonts/OFL.txt).
