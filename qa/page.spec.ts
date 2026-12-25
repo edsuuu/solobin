@@ -108,8 +108,8 @@ async function inspect(isReduced: boolean) {
         range.selectNodeContents(text);
         const rects = [...range.getClientRects()].filter(({ width, height }) => width >= 1 && height >= 1);
 
-        // Comando e endereço podem quebrar em qualquer letra; palavra comum, não.
-        for (const { 0: word, index } of rects.length > 1 ? text.data.matchAll(/(?<!\S)[\p{L}\p{N}]{2,20}(?!\S)/gu) : []) {
+        // Endereço comprido pode quebrar em qualquer letra; palavra comum, opção (-c) e variável ($PATH), não.
+        for (const { 0: word, index } of rects.length > 1 ? text.data.matchAll(/(?<!\S)(?:[\p{L}\p{N}]{2,20}(?!\S)|--?\w+)|\$\w+/gu) : []) {
             range.setStart(text, index);
             range.setEnd(text, index + word.length);
 
@@ -147,6 +147,33 @@ async function inspect(isReduced: boolean) {
             }
         }
     });
+
+    // Vão entre a tinta de um algarismo e a do seguinte: abaixo de 1% da letra eles se encostam.
+    // A tinta é lida no pixel, com a letra em 400 px: o measureText do WebKit devolve a largura inteira.
+    for (const number of document.querySelectorAll('.number')) {
+        const { font, fontSize, letterSpacing } = getComputedStyle(number);
+        const size = 400;
+        const spacing = parseFloat(letterSpacing) / parseFloat(fontSize) * size;
+        const context = Object.assign(document.createElement('canvas'), { width: size, height: size }).getContext('2d', { willReadFrequently: true })!;
+        context.font = font.replace(fontSize, `${size}px`);
+        const glyphs = [...number.textContent!].map((letter) => {
+            context.clearRect(0, 0, size, size);
+            context.fillText(letter, 0, size * 0.8);
+            const { data } = context.getImageData(0, 0, size, size);
+            const columns = Array.from({ length: size }, (_, x) => x).filter((x) => Array.from({ length: size }, (_, y) => data[(y * size + x) * 4 + 3]).some((alpha) => alpha > 0));
+
+            return { letter, width: context.measureText(letter).width, left: columns[0], right: columns.at(-1)! + 1 };
+        });
+
+        glyphs.slice(1).forEach(({ letter, left }, index) => {
+            const previous = glyphs[index];
+            const gap = previous.width + spacing - previous.right + left;
+
+            if (gap < size / 100) {
+                found.add(`algarismos encostados: ${previous.letter} e ${letter}, vão de ${(gap / size).toFixed(3)} em`);
+            }
+        });
+    }
 
     const targets: Element[] = [];
 
