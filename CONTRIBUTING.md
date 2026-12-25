@@ -9,6 +9,7 @@ Siga a instalação do [README](README.md). Os testes usam as portas 4230 a 4239
 ```sh
 scripts/prova.sh rotas sapi        # os arquivos de tests/ que interessam
 scripts/conferir-repo.sh           # arquivos de comunidade, página e exemplo
+(cd qa && npm ci && npx playwright install && npm test)   # a página, em três navegadores
 ```
 
 O teste `laravel` pede o PHP completo e o Composer: `PHP_ROOT=.php/completo scripts/prova.sh laravel`.
