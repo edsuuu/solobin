@@ -321,7 +321,7 @@ A única tela do produto além do terminal é a página de erro do modo `dev`. A
 
 **Tokens e componentes.** Ficam em `site/styles.css` e aparecem funcionando em `docs/design-system.html`, que usa o mesmo CSS e o mesmo JavaScript. O claro é o tema padrão; o escuro segue o sistema. A página de erro do `dev` tem as próprias cores e não mudou.
 
-**Teste.** `qa/page.spec.ts` roda no Playwright, em Chromium, Firefox e WebKit: `cd qa && npm ci && npx playwright install && npm test`. Confere a página e o design system de 320 a 1920 px, nos dois temas, com e sem movimento reduzido: rolagem lateral, texto cortado ou sobreposto, tamanho dos alvos, contraste (no pixel, para o que está em cima do aço), encaixe das peças, teclado e página sem JavaScript.
+**Teste.** `qa/page.spec.ts` roda no Playwright, em Chromium, Firefox e WebKit: `cd qa && npm ci && npx playwright install && npm test`. Confere a página e o design system de 320 a 1920 px, nos dois temas, com e sem movimento reduzido: rolagem lateral, texto cortado ou sobreposto, tamanho dos alvos, comando partido no meio de uma opção, vão entre os algarismos do número grande, contraste (no pixel, para o que está em cima do aço), encaixe das peças, teclado e página sem JavaScript.
 
 ## Etapas seguintes
 

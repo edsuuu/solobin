@@ -12,6 +12,14 @@ Só a página e o design system mudaram; o produto não foi compilado de novo. m
 
 A primeira dobra foi aberta e olhada em 320, 375, 768, 1024, 1440 e 1920 px; a página inteira, em 375, 768, 1440 e 1920 px. As imagens estão em `docs/evidencias/design/` (`fold`, `joining`, `joined`, `page` e `design-system`). A dobra também foi vista em cinza e em cinza invertido, com 360 px de largura.
 
+Correções da revisão, conferidas na mesma rodada de 309:
+
+| Defeito | Antes | Agora |
+|---|---|---|
+| Vão entre os algarismos de 32.164, no pior par | -0,005 em no Chromium, encostados | o teste exige mais de 0,01 em nos três navegadores, e acusa se o espaço antigo voltar |
+| Opção ou variável partida em comando (`-c`, `$PATH`) | partia em 1440 e em 375 px | não parte em nenhuma das 17 larguras; o teste acusa |
+| Link vermelho no pior pixel da chapa, no claro | 4,50:1 | 4,73:1 nos três navegadores, em densidade 1 e 2 |
+
 Não testado: o job `pagina` no Linux do GitHub, a página publicada, leitor de tela, aparelho de verdade e os scripts de gravação depois da troca de `site/midia` por `site/media`. O trecho que `tests/fundo.rs` lê da página continua igual, mas o teste em Rust não rodou.
 
 ## Troca de nome para solobin (23/12/2026)

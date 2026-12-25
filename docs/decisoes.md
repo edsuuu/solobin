@@ -333,7 +333,8 @@ O dono achou as páginas do programa parecidas demais. A ficha deste projeto em 
 - **As peças foram redesenhadas com outras medidas**, para caber "SUA APLICAÇÃO" na cabeça do parafuso e o título no corpo do PHP. São três desenhos em um eixo só, esticados até a caixa (`preserveAspectRatio="none"`), em vez de um deitado e outro em pé.
 - **O título continua na peça depois de montar.** Só os nomes das peças saem, e no lugar de "PHP 8.5" entram `./loja` e 13,5 MB.
 - **O desenho em pé vale até 899 px**, não só no celular: entre 640 e 899 px, "APLICAÇÃO" não caberia na cabeça do parafuso. No celular deitado, por isso, as peças pedem rolagem.
-- **O escovado é ruído esticado, não listra.** Risco regular de 1 px virava uma pauta. No claro ele parou em 60% para o link vermelho não cair de 4,5:1 no pior pixel.
+- **O escovado é ruído esticado, não listra.** Risco regular de 1 px virava uma pauta. O ruído satura, então `--brush` é o teto do que ele escurece em qualquer navegador: 10% no claro, com o link vermelho em 4,7:1 no pior pixel, e 4% no escuro. Antes eram 60% de um ruído sem teto, e o pior pixel ficava em 4,50:1.
+- **O número medido abre o espaço entre os algarismos** (`-.02em`, era `-.06em`): o 1, o 6 e o 4 se encostavam. A legenda só fica ao lado a partir de 1024 px, para o comando do `ab` caber inteiro numa linha.
 - **O claro virou o tema padrão**, como na ficha; o escuro segue o sistema.
 - **O fim da página tem um comando para copiar**, que é o do README até o `prova.sh release`, e quatro passos no lugar do bloco de terminal.
 - **Saíram as animações ligadas à rolagem e a de entrada.** O único movimento da página é o das peças, mais o cursor, que pisca quatro vezes e para.
