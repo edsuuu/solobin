@@ -5,148 +5,159 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>solobin: sua aplicação PHP em um executável só</title>
 <meta name="description" content="Runtime em Rust com PHP embutido, rotas no estilo do Laravel, parallel() em threads e um comando que gera um executável único.">
+<meta name="theme-color" content="#D5DADF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14171A" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23C81E3A'/%3E%3Cpath d='M16 6.5l8.2 4.75v9.5L16 25.5l-8.2-4.75v-9.5z' fill='%23E9EDF0'/%3E%3C/svg%3E">
-<link rel="preload" href="fontes/lilex-bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css">
+<link rel="preload" href="fonts/lilex-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <header>
-<nav class="largura" aria-label="Seções">
-<strong class="marca"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><circle cx="16" cy="16" r="15"/><path d="M16 6.5l8.2 4.75v9.5L16 25.5l-8.2-4.75v-9.5z"/></svg>solobin</strong>
+<nav aria-label="Seções">
+<strong class="brand"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><circle cx="16" cy="16" r="15"/><path d="M16 6.5l8.2 4.75v9.5L16 25.5l-8.2-4.75v-9.5z"/></svg>solobin</strong>
 <a href="#recursos">Recursos</a>
-<a href="#php">Problemas do PHP</a>
+<a href="#php">Problemas</a>
 <a href="#comecar">Começar</a>
 <a href="https://github.com/edsuuu/solobin">GitHub</a>
 </nav>
 </header>
-<main id="conteudo">
-<!--pecas-->
-<svg class="pecas-defs" width="0" height="0" aria-hidden="true"><defs>
-<linearGradient id="aco" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#59636c"/><stop offset="0.12" stop-color="#a3aeb7"/><stop offset="0.27" stop-color="#f3f6f8"/><stop offset="0.42" stop-color="#c3ccd3"/><stop offset="0.72" stop-color="#818c95"/><stop offset="0.92" stop-color="#4b545c"/><stop offset="1" stop-color="#6b767f"/></linearGradient>
-<linearGradient id="aco-claro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8891"/><stop offset="0.27" stop-color="#ffffff"/><stop offset="0.55" stop-color="#d6dde2"/><stop offset="1" stop-color="#77828b"/></linearGradient>
-<linearGradient id="aco-escuro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f363c"/><stop offset="0.27" stop-color="#a9b4bc"/><stop offset="0.6" stop-color="#59636c"/><stop offset="1" stop-color="#262c31"/></linearGradient>
-<linearGradient id="aco-face" x1="0" y1="0" x2="1" y2="0.8"><stop offset="0" stop-color="#c9d1d7"/><stop offset="0.5" stop-color="#97a2ab"/><stop offset="1" stop-color="#6d7881"/></linearGradient>
-<linearGradient id="furo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c0e10"/><stop offset="1" stop-color="#333b42"/></linearGradient>
-<linearGradient id="verm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d0f22"/><stop offset="0.12" stop-color="#c81e3a"/><stop offset="0.27" stop-color="#ff7383"/><stop offset="0.42" stop-color="#d9294a"/><stop offset="0.72" stop-color="#a81530"/><stop offset="0.92" stop-color="#650a1a"/><stop offset="1" stop-color="#8a1228"/></linearGradient>
-<linearGradient id="verm-claro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b51a35"/><stop offset="0.27" stop-color="#ffb0b9"/><stop offset="0.55" stop-color="#e03a54"/><stop offset="1" stop-color="#93142b"/></linearGradient>
-<linearGradient id="verm-escuro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d0713"/><stop offset="0.27" stop-color="#e0405a"/><stop offset="0.6" stop-color="#86102a"/><stop offset="1" stop-color="#3d0510"/></linearGradient>
-<linearGradient id="verm-face" x1="0" y1="0" x2="1" y2="0.8"><stop offset="0" stop-color="#e23b56"/><stop offset="0.5" stop-color="#c81e3a"/><stop offset="1" stop-color="#8f132a"/></linearGradient>
-<clipPath id="fora"><path d="M778-400V-56A12.32 56 0 0 0 778 56V400H3000V-400Z"/></clipPath>
-<clipPath id="portas"><rect x="578" y="-72" width="118" height="16" rx="8"/><rect x="578" y="-22" width="118" height="44" rx="22"/><rect x="578" y="56" width="118" height="16" rx="8"/></clipPath>
-
-<g id="peca-php"><path fill="url(#aco-claro)" d="M40 -112L50 -120A26.4 120 0 0 1 50 120L40 112A24.64 112 0 0 1 40 -112Z"/><path fill="url(#aco)" d="M50 -120L382 -120A26.4 120 0 0 1 382 120L50 120A26.4 120 0 0 1 50 -120Z"/><path fill="url(#aco-claro)" d="M382 -120L390 -112A24.64 112 0 0 1 390 112L382 120A26.4 120 0 0 1 382 -120Z"/><ellipse cx="390" rx="24.64" ry="112" fill="url(#aco-face)"/><path fill="url(#aco-escuro)" d="M390 -88L394 -94A20.68 94 0 0 1 394 94L390 88A19.36 88 0 0 1 390 -88Z"/><path fill="url(#aco)" d="M394 -94L398 -88A19.36 88 0 0 1 398 88L394 94A20.68 94 0 0 1 394 -94Z"/><path fill="url(#aco-escuro)" d="M398 -88L402 -94A20.68 94 0 0 1 402 94L398 88A19.36 88 0 0 1 398 -88Z"/><path fill="url(#aco)" d="M402 -94L406 -88A19.36 88 0 0 1 406 88L402 94A20.68 94 0 0 1 402 -94Z"/><path fill="url(#aco-escuro)" d="M406 -88L410 -94A20.68 94 0 0 1 410 94L406 88A19.36 88 0 0 1 406 -88Z"/><path fill="url(#aco)" d="M410 -94L414 -88A19.36 88 0 0 1 414 88L410 94A20.68 94 0 0 1 410 -94Z"/><path fill="url(#aco-escuro)" d="M414 -88L418 -94A20.68 94 0 0 1 418 94L414 88A19.36 88 0 0 1 414 -88Z"/><path fill="url(#aco)" d="M418 -94L422 -88A19.36 88 0 0 1 422 88L418 94A20.68 94 0 0 1 418 -94Z"/><path fill="url(#aco-escuro)" d="M422 -88L426 -94A20.68 94 0 0 1 426 94L422 88A19.36 88 0 0 1 422 -88Z"/><path fill="url(#aco)" d="M426 -94L430 -88A19.36 88 0 0 1 430 88L426 94A20.68 94 0 0 1 426 -94Z"/><ellipse cx="430" rx="19.36" ry="88" fill="url(#aco-face)"/><ellipse cx="430" rx="12.32" ry="56" fill="url(#furo)"/><path d="M76 -118.5A26.07 118.5 0 0 0 76 118.5" fill="none" stroke="#22282d" stroke-width="3"/><path d="M79 -118.5A26.07 118.5 0 0 0 79 118.5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1"/><path d="M88 -118.5A26.07 118.5 0 0 0 88 118.5" fill="none" stroke="#22282d" stroke-width="3"/><path d="M91 -118.5A26.07 118.5 0 0 0 91 118.5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1"/><path d="M100 -118.5A26.07 118.5 0 0 0 100 118.5" fill="none" stroke="#22282d" stroke-width="3"/><path d="M103 -118.5A26.07 118.5 0 0 0 103 118.5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1"/><g class="gravura solta"><text x="232" y="35">PHP</text></g><g class="gravura unida"><text x="234" y="22">./loja</text></g></g>
-<g id="haste"><g class="haste"><path fill="url(#verm-claro)" d="M836 -44L844 -50A11 50 0 0 1 844 50L836 44A9.68 44 0 0 1 836 -44Z"/><path fill="url(#verm-escuro)" d="M844 -46L848 -52A11.44 52 0 0 1 848 52L844 46A10.12 46 0 0 1 844 -46Z"/><path fill="url(#verm)" d="M848 -52L852 -46A10.12 46 0 0 1 852 46L848 52A11.44 52 0 0 1 848 -52Z"/><path fill="url(#verm-escuro)" d="M852 -46L856 -52A11.44 52 0 0 1 856 52L852 46A10.12 46 0 0 1 852 -46Z"/><path fill="url(#verm)" d="M856 -52L860 -46A10.12 46 0 0 1 860 46L856 52A11.44 52 0 0 1 856 -52Z"/><path fill="url(#verm-escuro)" d="M860 -46L864 -52A11.44 52 0 0 1 864 52L860 46A10.12 46 0 0 1 860 -46Z"/><path fill="url(#verm)" d="M864 -52L868 -46A10.12 46 0 0 1 868 46L864 52A11.44 52 0 0 1 864 -52Z"/><path fill="url(#verm-escuro)" d="M868 -46L872 -52A11.44 52 0 0 1 872 52L868 46A10.12 46 0 0 1 868 -46Z"/><path fill="url(#verm)" d="M872 -52L876 -46A10.12 46 0 0 1 876 46L872 52A11.44 52 0 0 1 872 -52Z"/><path fill="url(#verm-escuro)" d="M876 -46L880 -52A11.44 52 0 0 1 880 52L876 46A10.12 46 0 0 1 876 -46Z"/><path fill="url(#verm)" d="M880 -52L884 -46A10.12 46 0 0 1 884 46L880 52A11.44 52 0 0 1 880 -52Z"/><path fill="url(#verm-escuro)" d="M884 -46L888 -52A11.44 52 0 0 1 888 52L884 46A10.12 46 0 0 1 884 -46Z"/><path fill="url(#verm)" d="M888 -52L892 -46A10.12 46 0 0 1 892 46L888 52A11.44 52 0 0 1 888 -52Z"/><path fill="url(#verm-escuro)" d="M892 -46L896 -52A11.44 52 0 0 1 896 52L892 46A10.12 46 0 0 1 892 -46Z"/><path fill="url(#verm)" d="M896 -52L900 -46A10.12 46 0 0 1 900 46L896 52A11.44 52 0 0 1 896 -52Z"/><path fill="url(#verm-escuro)" d="M900 -46L904 -52A11.44 52 0 0 1 904 52L900 46A10.12 46 0 0 1 900 -46Z"/><path fill="url(#verm)" d="M904 -52L908 -46A10.12 46 0 0 1 908 46L904 52A11.44 52 0 0 1 904 -52Z"/><path fill="url(#verm)" d="M908 -52L1040 -52A11.44 52 0 0 1 1040 52L908 52A11.44 52 0 0 1 908 -52Z"/></g></g>
-<g id="peca-http"><path fill="url(#aco-claro)" d="M548 -112L556 -120A26.4 120 0 0 1 556 120L548 112A24.64 112 0 0 1 548 -112Z"/><path fill="url(#aco)" d="M556 -120L730 -120A26.4 120 0 0 1 730 120L556 120A26.4 120 0 0 1 556 -120Z"/><path fill="url(#aco-claro)" d="M730 -120L738 -112A24.64 112 0 0 1 738 112L730 120A26.4 120 0 0 1 730 -120Z"/><ellipse cx="738" rx="24.64" ry="112" fill="url(#aco-face)"/><path fill="url(#aco-escuro)" d="M738 -88L742 -94A20.68 94 0 0 1 742 94L738 88A19.36 88 0 0 1 738 -88Z"/><path fill="url(#aco)" d="M742 -94L746 -88A19.36 88 0 0 1 746 88L742 94A20.68 94 0 0 1 742 -94Z"/><path fill="url(#aco-escuro)" d="M746 -88L750 -94A20.68 94 0 0 1 750 94L746 88A19.36 88 0 0 1 746 -88Z"/><path fill="url(#aco)" d="M750 -94L754 -88A19.36 88 0 0 1 754 88L750 94A20.68 94 0 0 1 750 -94Z"/><path fill="url(#aco-escuro)" d="M754 -88L758 -94A20.68 94 0 0 1 758 94L754 88A19.36 88 0 0 1 754 -88Z"/><path fill="url(#aco)" d="M758 -94L762 -88A19.36 88 0 0 1 762 88L758 94A20.68 94 0 0 1 758 -94Z"/><path fill="url(#aco-escuro)" d="M762 -88L766 -94A20.68 94 0 0 1 766 94L762 88A19.36 88 0 0 1 762 -88Z"/><path fill="url(#aco)" d="M766 -94L770 -88A19.36 88 0 0 1 770 88L766 94A20.68 94 0 0 1 766 -94Z"/><path fill="url(#aco-escuro)" d="M770 -88L774 -94A20.68 94 0 0 1 774 94L770 88A19.36 88 0 0 1 770 -88Z"/><path fill="url(#aco)" d="M774 -94L778 -88A19.36 88 0 0 1 778 88L774 94A20.68 94 0 0 1 774 -94Z"/><ellipse cx="778" rx="19.36" ry="88" fill="url(#aco-face)"/><ellipse cx="778" rx="12.32" ry="56" fill="url(#furo)"/><g fill="#0f1214"><rect x="578" y="-72" width="118" height="16" rx="8"/><rect x="578" y="-22" width="118" height="44" rx="22"/><rect x="578" y="56" width="118" height="16" rx="8"/></g><g clip-path="url(#portas)"><use href="#haste"/></g><path d="M586 -54.5H688" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/><path d="M600 23.5H674" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/><path d="M586 73.5H688" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/><g clip-path="url(#fora)"><use href="#haste"/></g></g>
-<g id="peca-app"><path fill="url(#verm-claro)" d="M1036 -112L1044 -120A26.4 120 0 0 1 1044 120L1036 112A24.64 112 0 0 1 1036 -112Z"/><path fill="url(#verm)" d="M1044 -120L1142 -120A26.4 120 0 0 1 1142 120L1044 120A26.4 120 0 0 1 1044 -120Z"/><path fill="url(#verm-claro)" d="M1142 -120L1150 -112A24.64 112 0 0 1 1150 112L1142 120A26.4 120 0 0 1 1142 -120Z"/><ellipse cx="1150" rx="24.64" ry="112" fill="url(#verm-face)"/><g transform="translate(1150 0) scale(0.22 1)"><polygon class="soquete" points="0,-62 53.7,-31 53.7,31 0,62 -53.7,31 -53.7,-31"/></g></g>
-<g id="cota"><path d="M273 134V152M927 134V152M273 143H927" /></g>
+<main id="conteudo" tabindex="-1">
+<!--pieces-->
+<svg class="pieces" width="0" height="0" aria-hidden="true"><defs>
+<linearGradient id="steel" x2="0" y2="1"><stop offset="0" stop-color="#59636c"/><stop offset="0.1" stop-color="#a3aeb7"/><stop offset="0.24" stop-color="#f3f6f8"/><stop offset="0.4" stop-color="#cdd5db"/><stop offset="0.74" stop-color="#98a3ac"/><stop offset="0.93" stop-color="#4b545c"/><stop offset="1" stop-color="#6b767f"/></linearGradient>
+<linearGradient id="steel-light" x2="0" y2="1"><stop offset="0" stop-color="#7d8891"/><stop offset="0.24" stop-color="#fff"/><stop offset="0.55" stop-color="#dde3e7"/><stop offset="1" stop-color="#77828b"/></linearGradient>
+<linearGradient id="steel-dark" x2="0" y2="1"><stop offset="0" stop-color="#2f363c"/><stop offset="0.24" stop-color="#a9b4bc"/><stop offset="0.6" stop-color="#59636c"/><stop offset="1" stop-color="#262c31"/></linearGradient>
+<linearGradient id="steel-face" x2="1" y2=".8"><stop offset="0" stop-color="#c9d1d7"/><stop offset="0.5" stop-color="#97a2ab"/><stop offset="1" stop-color="#6d7881"/></linearGradient>
+<linearGradient id="bore" x2="0" y2="1"><stop offset="0" stop-color="#0c0e10"/><stop offset="1" stop-color="#333b42"/></linearGradient>
+<linearGradient id="red" x2="0" y2="1"><stop offset="0" stop-color="#7d0f22"/><stop offset="0.1" stop-color="#c81e3a"/><stop offset="0.2" stop-color="#ff7383"/><stop offset="0.31" stop-color="#cc2643"/><stop offset="0.7" stop-color="#a81530"/><stop offset="0.93" stop-color="#650a1a"/><stop offset="1" stop-color="#8a1228"/></linearGradient>
+<linearGradient id="red-light" x2="0" y2="1"><stop offset="0" stop-color="#b51a35"/><stop offset="0.2" stop-color="#ffb0b9"/><stop offset="0.5" stop-color="#e03a54"/><stop offset="1" stop-color="#93142b"/></linearGradient>
+<linearGradient id="red-dark" x2="0" y2="1"><stop offset="0" stop-color="#4d0713"/><stop offset="0.2" stop-color="#e0405a"/><stop offset="0.6" stop-color="#86102a"/><stop offset="1" stop-color="#3d0510"/></linearGradient>
+<linearGradient id="red-face" x2="1" y2=".8"><stop offset="0" stop-color="#e23b56"/><stop offset="0.5" stop-color="#c81e3a"/><stop offset="1" stop-color="#8f132a"/></linearGradient>
+<clipPath id="outside"><path d="M718-400V-56A12.32 56 0 0 0 718 56V400H3000V-400Z"/></clipPath>
+<clipPath id="slot-window"><rect x="541" y="-13" width="85" height="26" rx="20" ry="13"/></clipPath>
+<g id="piece-shaft"><g class="shaft"><path fill="url(#red-light)" d="M762 -44L770 -50A11 50 0 0 1 770 50L762 44A9.68 44 0 0 1 762 -44Z"/><path fill="url(#red-dark)" d="M770 -46L774 -52A11.44 52 0 0 1 774 52L770 46A10.12 46 0 0 1 770 -46Z"/><path fill="url(#red)" d="M774 -52L778 -46A10.12 46 0 0 1 778 46L774 52A11.44 52 0 0 1 774 -52Z"/><path fill="url(#red-dark)" d="M778 -46L782 -52A11.44 52 0 0 1 782 52L778 46A10.12 46 0 0 1 778 -46Z"/><path fill="url(#red)" d="M782 -52L786 -46A10.12 46 0 0 1 786 46L782 52A11.44 52 0 0 1 782 -52Z"/><path fill="url(#red-dark)" d="M786 -46L790 -52A11.44 52 0 0 1 790 52L786 46A10.12 46 0 0 1 786 -46Z"/><path fill="url(#red)" d="M790 -52L794 -46A10.12 46 0 0 1 794 46L790 52A11.44 52 0 0 1 790 -52Z"/><path fill="url(#red-dark)" d="M794 -46L798 -52A11.44 52 0 0 1 798 52L794 46A10.12 46 0 0 1 794 -46Z"/><path fill="url(#red)" d="M798 -52L802 -46A10.12 46 0 0 1 802 46L798 52A11.44 52 0 0 1 798 -52Z"/><path fill="url(#red-dark)" d="M802 -46L806 -52A11.44 52 0 0 1 806 52L802 46A10.12 46 0 0 1 802 -46Z"/><path fill="url(#red)" d="M806 -52L810 -46A10.12 46 0 0 1 810 46L806 52A11.44 52 0 0 1 806 -52Z"/><path fill="url(#red-dark)" d="M810 -46L814 -52A11.44 52 0 0 1 814 52L810 46A10.12 46 0 0 1 810 -46Z"/><path fill="url(#red)" d="M814 -52L818 -46A10.12 46 0 0 1 818 46L814 52A11.44 52 0 0 1 814 -52Z"/><path fill="url(#red-dark)" d="M818 -46L822 -52A11.44 52 0 0 1 822 52L818 46A10.12 46 0 0 1 818 -46Z"/><path fill="url(#red)" d="M822 -52L826 -46A10.12 46 0 0 1 826 46L822 52A11.44 52 0 0 1 822 -52Z"/><path fill="url(#red-dark)" d="M826 -46L830 -52A11.44 52 0 0 1 830 52L826 46A10.12 46 0 0 1 826 -46Z"/><path fill="url(#red)" d="M830 -52L834 -46A10.12 46 0 0 1 834 46L830 52A11.44 52 0 0 1 830 -52Z"/><path fill="url(#red-dark)" d="M834 -46L838 -52A11.44 52 0 0 1 838 52L834 46A10.12 46 0 0 1 834 -46Z"/><path fill="url(#red)" d="M838 -52L842 -46A10.12 46 0 0 1 842 46L838 52A11.44 52 0 0 1 838 -52Z"/><path fill="url(#red)" d="M842 -52L1020 -52A11.44 52 0 0 1 1020 52L842 52A11.44 52 0 0 1 842 -52Z"/></g></g>
+<g id="piece-php" class="piece php"><path fill="url(#steel-light)" d="M36 -112L44 -120A26.4 120 0 0 1 44 120L36 112A24.64 112 0 0 1 36 -112Z"/><path fill="url(#steel)" d="M44 -120L330 -120A26.4 120 0 0 1 330 120L44 120A26.4 120 0 0 1 44 -120Z"/><path fill="url(#steel-light)" d="M330 -120L338 -112A24.64 112 0 0 1 338 112L330 120A26.4 120 0 0 1 330 -120Z"/><ellipse cx="338" rx="24.64" ry="112" fill="url(#steel-face)"/><path fill="url(#steel-dark)" d="M338 -88L342 -94A20.68 94 0 0 1 342 94L338 88A19.36 88 0 0 1 338 -88Z"/><path fill="url(#steel)" d="M342 -94L346 -88A19.36 88 0 0 1 346 88L342 94A20.68 94 0 0 1 342 -94Z"/><path fill="url(#steel-dark)" d="M346 -88L350 -94A20.68 94 0 0 1 350 94L346 88A19.36 88 0 0 1 346 -88Z"/><path fill="url(#steel)" d="M350 -94L354 -88A19.36 88 0 0 1 354 88L350 94A20.68 94 0 0 1 350 -94Z"/><path fill="url(#steel-dark)" d="M354 -88L358 -94A20.68 94 0 0 1 358 94L354 88A19.36 88 0 0 1 354 -88Z"/><path fill="url(#steel)" d="M358 -94L362 -88A19.36 88 0 0 1 362 88L358 94A20.68 94 0 0 1 358 -94Z"/><path fill="url(#steel-dark)" d="M362 -88L366 -94A20.68 94 0 0 1 366 94L362 88A19.36 88 0 0 1 362 -88Z"/><path fill="url(#steel)" d="M366 -94L370 -88A19.36 88 0 0 1 370 88L366 94A20.68 94 0 0 1 366 -94Z"/><path fill="url(#steel-dark)" d="M370 -88L374 -94A20.68 94 0 0 1 374 94L370 88A19.36 88 0 0 1 370 -88Z"/><path fill="url(#steel)" d="M374 -94L378 -88A19.36 88 0 0 1 378 88L374 94A20.68 94 0 0 1 374 -94Z"/><ellipse cx="378" rx="19.36" ry="88" fill="url(#steel-face)"/><ellipse cx="378" rx="12.32" ry="56" fill="url(#bore)"/><path d="M72 -118.5A26.07 118.5 0 0 0 72 118.5" class="groove"/><path d="M75 -118.5A26.07 118.5 0 0 0 75 118.5" class="groove-light"/><path d="M84 -118.5A26.07 118.5 0 0 0 84 118.5" class="groove"/><path d="M87 -118.5A26.07 118.5 0 0 0 87 118.5" class="groove-light"/><path d="M96 -118.5A26.07 118.5 0 0 0 96 118.5" class="groove"/><path d="M99 -118.5A26.07 118.5 0 0 0 99 118.5" class="groove-light"/></g>
+<g id="piece-http" class="piece http"><path fill="url(#steel-light)" d="M446 -112L454 -120A26.4 120 0 0 1 454 120L446 112A24.64 112 0 0 1 446 -112Z"/><path fill="url(#steel)" d="M454 -120L670 -120A26.4 120 0 0 1 670 120L454 120A26.4 120 0 0 1 454 -120Z"/><path fill="url(#steel-light)" d="M670 -120L678 -112A24.64 112 0 0 1 678 112L670 120A26.4 120 0 0 1 670 -120Z"/><ellipse cx="678" rx="24.64" ry="112" fill="url(#steel-face)"/><path fill="url(#steel-dark)" d="M678 -88L682 -94A20.68 94 0 0 1 682 94L678 88A19.36 88 0 0 1 678 -88Z"/><path fill="url(#steel)" d="M682 -94L686 -88A19.36 88 0 0 1 686 88L682 94A20.68 94 0 0 1 682 -94Z"/><path fill="url(#steel-dark)" d="M686 -88L690 -94A20.68 94 0 0 1 690 94L686 88A19.36 88 0 0 1 686 -88Z"/><path fill="url(#steel)" d="M690 -94L694 -88A19.36 88 0 0 1 694 88L690 94A20.68 94 0 0 1 690 -94Z"/><path fill="url(#steel-dark)" d="M694 -88L698 -94A20.68 94 0 0 1 698 94L694 88A19.36 88 0 0 1 694 -88Z"/><path fill="url(#steel)" d="M698 -94L702 -88A19.36 88 0 0 1 702 88L698 94A20.68 94 0 0 1 698 -94Z"/><path fill="url(#steel-dark)" d="M702 -88L706 -94A20.68 94 0 0 1 706 94L702 88A19.36 88 0 0 1 702 -88Z"/><path fill="url(#steel)" d="M706 -94L710 -88A19.36 88 0 0 1 710 88L706 94A20.68 94 0 0 1 706 -94Z"/><path fill="url(#steel-dark)" d="M710 -88L714 -94A20.68 94 0 0 1 714 94L710 88A19.36 88 0 0 1 710 -88Z"/><path fill="url(#steel)" d="M714 -94L718 -88A19.36 88 0 0 1 718 88L714 94A20.68 94 0 0 1 714 -94Z"/><ellipse cx="718" rx="19.36" ry="88" fill="url(#steel-face)"/><ellipse cx="718" rx="12.32" ry="56" fill="url(#bore)"/><g class="slot" style="--step:0"><rect x="541" y="-13" width="85" height="26" rx="20" ry="13"/><path d="M557 14.5H610"/></g><g class="slot" style="--step:1"><rect x="541" y="-13" width="85" height="26" rx="20" ry="13"/><path d="M557 14.5H610"/></g><g class="slot" style="--step:2"><rect x="541" y="-13" width="85" height="26" rx="20" ry="13"/><path d="M557 14.5H610"/></g><g class="slot" style="--step:3"><rect x="541" y="-13" width="85" height="26" rx="20" ry="13"/><path d="M557 14.5H610"/></g><g class="slot" style="--step:4"><rect x="541" y="-13" width="85" height="26" rx="20" ry="13"/><path d="M557 14.5H610"/></g><g class="slot" style="--step:5"><rect x="541" y="-13" width="85" height="26" rx="20" ry="13"/><path d="M557 14.5H610"/></g><g class="slot" style="--step:6"><rect x="541" y="-13" width="85" height="26" rx="20" ry="13"/><path d="M557 14.5H610"/></g><g class="slot" style="--step:7"><rect x="541" y="-13" width="85" height="26" rx="20" ry="13"/><path d="M557 14.5H610"/></g><g clip-path="url(#slot-window)"><use href="#piece-shaft"/></g><g clip-path="url(#outside)"><use href="#piece-shaft"/></g></g>
+<g id="piece-app" class="piece app"><path fill="url(#red-light)" d="M1016 -112L1024 -120A26.4 120 0 0 1 1024 120L1016 112A24.64 112 0 0 1 1016 -112Z"/><path fill="url(#red)" d="M1024 -120L1160 -120A26.4 120 0 0 1 1160 120L1024 120A26.4 120 0 0 1 1024 -120Z"/><path fill="url(#red-light)" d="M1160 -120L1168 -112A24.64 112 0 0 1 1168 112L1160 120A26.4 120 0 0 1 1160 -120Z"/><ellipse cx="1168" rx="24.64" ry="112" fill="url(#red-face)"/><g transform="translate(1168 0) scale(.22 1)"><polygon class="socket" points="0,-62 53.7,-31 53.7,31 0,62 -53.7,31 -53.7,-31"/></g></g>
 </defs></svg>
-<!--/pecas-->
-<div class="abertura largura" data-estado="aberta">
-<h1>PHP num <span>arquivo só</span></h1>
-<p class="lede">Escreva rotas como no Laravel. <code>solobin build</code> encaixa o PHP, o servidor HTTP e a sua aplicação em um executável.</p>
-<div class="comando">
-<p><span class="pasta">~/loja</span> <b>$</b> solobin build</p>
-<p class="saida" role="status">3 arquivo(s) sem erro de sintaxe<br>~/loja/loja (13.5 MB em 61 ms), gerado para macOS arm64</p>
+<!--/pieces-->
+<div class="opening" data-state="apart">
+<div class="stage">
+<svg viewBox="0 -124 1200 248" preserveAspectRatio="none" role="img" aria-label="Três peças no mesmo eixo: o corpo de aço do PHP, com rosca, o anel do servidor HTTP, com aberturas, e o parafuso vermelho da aplicação, que atravessa o anel.">
+<use href="#piece-php"/><use href="#piece-http"/><use href="#piece-app"/>
+</svg>
+<h1 class="engraved">PHP num arquivo só</h1>
+<p class="engraved name php">PHP 8.5</p>
+<p class="engraved name http">Servidor HTTP</p>
+<p class="engraved name app">Sua aplicação</p>
+<p class="engraved file"><b>./loja</b> 13,5 MB</p>
+</div>
+<div class="build">
+<p class="command"><span>~/loja</span> <span><b>$</b> solobin build<i class="cursor"></i></span></p>
 <button type="button" hidden>Montar</button>
 </div>
-<div class="montagem">
-<svg class="deitada" viewBox="0 -132 1200 290" role="img" aria-label="Vista explodida: o corpo de aço do PHP, com rosca, o anel do servidor HTTP, com três aberturas, e o parafuso vermelho da aplicação, que atravessa os dois.">
-<path class="eixo" d="M0 0H1200"/><use href="#peca-php" class="peca-php"/><use href="#peca-http" class="peca-http"/><use href="#peca-app" class="peca-app"/><use href="#cota" class="cota"/>
-</svg>
-<svg class="em-pe" viewBox="-134 -1200 292 1200" role="img" aria-label="Vista explodida: o corpo de aço do PHP, com rosca, o anel do servidor HTTP, com três aberturas, e o parafuso vermelho da aplicação, que atravessa os dois.">
-<g transform="rotate(-90)"><path class="eixo" d="M0 0H1200"/><use href="#peca-php" class="peca-php"/><use href="#peca-http" class="peca-http"/><use href="#peca-app" class="peca-app"/><use href="#cota" class="cota"/></g>
-</svg>
-<ul class="rotulos">
-<li><b>PHP 8.5</b> com threads, SQLite e curl</li>
-<li><b>Servidor HTTP</b> em Rust, com os workers</li>
-<li><b>Sua aplicação</b> rotas, views e classes</li>
-</ul>
-<p class="unico"><b>./loja</b> um arquivo, 13,5 MB</p>
+<p class="output" role="status">3 arquivo(s) sem erro de sintaxe<br>~/loja/loja (13.5 MB em 61 ms), gerado para macOS arm64</p>
+<div class="intro">
+<p class="lede">Escreva rotas como no Laravel. <code>solobin build</code> encaixa o PHP, o servidor HTTP e a sua aplicação em um executável.</p>
+<p>O servidor precisa ter o mesmo sistema e a mesma arquitetura de quem gerou o arquivo. Para Linux, gere em Linux ou passe <code>--stub</code>. Veja os <a href="https://github.com/edsuuu/solobin#limites-conhecidos">limites conhecidos</a>.</p>
 </div>
-<p class="aviso">O servidor precisa ter o mesmo sistema e a mesma arquitetura de quem gerou o arquivo. Para Linux, gere em Linux ou passe <code>--stub</code>. Veja os <a href="https://github.com/edsuuu/solobin#limites-conhecidos">limites conhecidos</a>.</p>
 </div>
 
-<section class="entrega" aria-labelledby="binario">
-<div class="largura">
-<div>
-<h2 id="binario">Um arquivo para copiar</h2>
-<p class="onde" data-parte="todas"><span aria-hidden="true"><i></i><i></i><i></i></span>As três peças</p>
-<p>O <code>build</code> não usa compilador: o runtime pronto recebe o projeto dentro dele. <code>.env</code>, <code>storage/</code> e bancos SQLite de desenvolvimento ficam de fora.</p>
-<p class="medida">60 ms<small>para empacotar o exemplo, de 13,5 MB, em um Mac arm64 dividido com outros trabalhos.</small></p>
-<pre tabindex="0" aria-label="Gerar e levar para o servidor"><code>solobin build       # gera ./loja
-scp loja servidor:  # mesmo sistema
-./loja              # não pede PHP</code></pre>
-</div>
-<figure>
-<video controls muted playsinline preload="metadata" poster="midia/terminal.png" width="960" height="640" aria-label="Gravação do terminal: solobin new, dev, build e o executável respondendo em uma pasta vazia">
-<source src="midia/terminal.mp4" type="video/mp4">
-<a href="midia/terminal.mp4">Baixar a gravação do terminal</a>
-</video>
-<figcaption>Sessão real, gravada em um Mac arm64: projeto novo, modo de desenvolvimento, <code>build</code> e o executável sozinho em outra pasta.</figcaption>
-</figure>
+<section aria-labelledby="recursos">
+<h2 id="recursos">As três peças</h2>
+<div class="parts">
+<div><h3>PHP 8.5</h3><p>Com threads, SQLite e curl. É nele que <code>parallel()</code> roda <a href="#paralelo">duas funções ao mesmo tempo</a>.</p></div>
+<div><h3>Servidor HTTP</h3><p>Em Rust, com os workers. <a href="#worker">A aplicação fica de pé</a> entre uma requisição e outra, e o <a href="#fundo">trabalho de fundo</a> também.</p></div>
+<div><h3>Sua aplicação</h3><p>Rotas, views e classes. As <a href="#rotas">rotas</a> seguem o estilo do Laravel, e o <a href="#erro">erro</a> aparece com arquivo e linha.</p></div>
 </div>
 </section>
 
-<div id="recursos">
-<section class="recurso largura" aria-labelledby="rotas">
+<section class="copy" aria-labelledby="binario">
+<div>
+<h2 id="binario">Um arquivo para copiar</h2>
+<p class="where" data-part="all"><span aria-hidden="true"><i></i><i></i><i></i></span>As três peças</p>
+<p>O <code>build</code> não usa compilador: o runtime pronto recebe o projeto dentro dele. <code>.env</code>, <code>storage/</code> e bancos SQLite de desenvolvimento ficam de fora.</p>
+<p>São 60 ms para empacotar o exemplo, de 13,5 MB, em um Mac arm64 dividido com outros trabalhos.</p>
+<ol class="steps">
+<li><code>solobin build</code> gera <code>./loja</code></li>
+<li><code>scp loja servidor:</code> leva para uma máquina com o mesmo sistema</li>
+<li><code>./loja</code> atende, sem PHP instalado</li>
+</ol>
+</div>
+<figure>
+<video controls muted playsinline preload="metadata" poster="media/terminal.png" width="960" height="640" aria-label="Gravação do terminal: solobin new, dev, build e o executável respondendo em uma pasta vazia">
+<source src="media/terminal.mp4" type="video/mp4">
+<a href="media/terminal.mp4">Baixar a gravação do terminal</a>
+</video>
+<figcaption>Sessão real, gravada em um Mac arm64: projeto novo, modo de desenvolvimento, <code>build</code> e o executável sozinho em outra pasta.</figcaption>
+</figure>
+</section>
+
+<section aria-labelledby="rotas">
+<div class="heading">
 <div>
 <h2 id="rotas">Rotas que você já conhece</h2>
-<p class="onde" data-parte="app"><span aria-hidden="true"><i></i><i></i><i></i></span>Na sua aplicação</p>
-<p><code>Route::get</code>, parâmetros com tipo, grupos, middleware e controllers, sem <code>composer install</code>. Array vira JSON.</p>
-<p>Na rota do exemplo, <code>/pedidos/abc</code> responde 404.</p>
+<p class="where" data-part="app"><span aria-hidden="true"><i></i><i></i><i></i></span>Na sua aplicação</p>
 </div>
-<div>
-<pre tabindex="0" aria-label="Exemplo de rotas"><code>use Solobin\Route;
+<p><code>Route::get</code>, parâmetros com tipo, grupos, middleware e controllers, sem <code>composer install</code>. Array vira JSON. Na rota do exemplo, <code>/pedidos/abc</code> responde 404.</p>
+</div>
+<div class="pair">
+<pre role="group" aria-label="Exemplo de rotas"><code>use Solobin\Route;
 
 Route::get('/',
     fn () =&gt; view('inicio'));
 
 Route::get('/pedidos/{id}',
     fn (int $id) =&gt; ['pedido' =&gt; $id]);</code></pre>
-<figure><img src="midia/app.png" width="960" height="540" loading="lazy" alt="Página do exemplo servida pelo executável: lista de rotas, formulário e duas notas gravadas em SQLite"><figcaption>O exemplo de <code>examples/demo</code>, servido pelo executável, com notas em SQLite.</figcaption></figure>
+<figure><img src="media/app.png" width="960" height="540" loading="lazy" alt="Página do exemplo servida pelo executável: lista de rotas, formulário e duas notas gravadas em SQLite"><figcaption>O exemplo de <code>examples/demo</code>, servido pelo executável, com notas em SQLite.</figcaption></figure>
 </div>
 </section>
 
-<section class="recurso invertido largura" aria-labelledby="worker">
+<section class="workers" aria-labelledby="worker">
+<p class="number">32.164</p>
+<p class="unit">requisições por segundo na rota inicial de um projeto novo (<code>ab -k -c 32 -n 20000</code>), em um Mac arm64 de 8 núcleos dividido com outros trabalhos. Não é medida de uma aplicação com banco.</p>
+<div class="heading">
 <div>
 <h2 id="worker">A aplicação fica de pé</h2>
-<p class="onde" data-parte="http"><span aria-hidden="true"><i></i><i></i><i></i></span>No servidor HTTP</p>
+<p class="where" data-part="http"><span aria-hidden="true"><i></i><i></i><i></i></span>No servidor HTTP</p>
+</div>
 <p>Cada thread sobe a aplicação uma vez e atende as requisições em laço. Exceção, <code>exit</code> ou estouro de memória viram 500 e o processo segue.</p>
 </div>
-<p class="medida">32.164<small>requisições por segundo na rota inicial de um projeto novo (<code>ab -k -c 32 -n 20000</code>), em um Mac arm64 de 8 núcleos dividido com outros trabalhos. Não é medida de uma aplicação com banco.</small></p>
 </section>
 
-<section class="recurso largura" aria-labelledby="paralelo">
+<section aria-labelledby="paralelo">
+<div class="heading">
 <div>
 <h2 id="paralelo">Duas funções ao mesmo tempo</h2>
-<p class="onde" data-parte="php"><span aria-hidden="true"><i></i><i></i><i></i></span>No PHP, em threads</p>
-<p><code>parallel()</code> roda cada função em uma thread e devolve os resultados na mesma ordem. Ponha uma closure por linha: duas na mesma linha são recusadas.</p>
-<dl class="barras">
-<dt>Uma depois da outra</dt>
-<dd class="barra"><span style="--parte:72%" aria-hidden="true"></span><b>227 ms</b></dd>
-<dt>Com parallel()</dt>
-<dd class="barra paralela"><span style="--parte:43.5%" aria-hidden="true"></span><b>137 ms</b></dd>
-</dl>
-<p class="suave">Duas contagens de primos até 200 mil: mediana de 8 séries de 7 pedidos, em um Mac arm64 de 8 núcleos ocupado com outros trabalhos. O máximo possível com duas funções é a metade do tempo.</p>
+<p class="where" data-part="php"><span aria-hidden="true"><i></i><i></i><i></i></span>No PHP, em threads</p>
 </div>
-<pre tabindex="0" aria-label="Exemplo de parallel"><code>[$vendas, $estoque] = parallel([
+<p><code>parallel()</code> roda cada função em uma thread e devolve os resultados na mesma ordem. Ponha uma closure por linha: duas na mesma linha são recusadas.</p>
+</div>
+<dl class="rods">
+<dt>Uma depois da outra</dt>
+<dd style="--share:100%"><b>227 ms</b></dd>
+<dt>Com <code>parallel()</code></dt>
+<dd style="--share:60.35%"><b>137 ms</b></dd>
+</dl>
+<div class="heading">
+<pre role="group" aria-label="Exemplo de parallel"><code>[$vendas, $estoque] = parallel([
     fn () =&gt; Report::primes(200_000),
     fn () =&gt; Report::primes(200_000),
 ]);</code></pre>
+<p class="soft">Duas contagens de primos até 200 mil: mediana de 8 séries de 7 pedidos, em um Mac arm64 de 8 núcleos ocupado com outros trabalhos. O máximo possível com duas funções é a metade do tempo.</p>
+</div>
 </section>
 
-<section class="recurso invertido largura" aria-labelledby="fundo">
-<div>
+<div class="halves">
+<section aria-labelledby="fundo">
 <h2 id="fundo">Trabalho de fundo sem Supervisor</h2>
-<p class="onde" data-parte="http"><span aria-hidden="true"><i></i><i></i><i></i></span>No servidor, que mantém o script vivo</p>
+<p class="where" data-part="http"><span aria-hidden="true"><i></i><i></i><i></i></span>No servidor, que mantém o script vivo</p>
 <p>Declare o script no <code>solobin.toml</code>. O runtime o mantém vivo e, no encerramento, <code>stopping()</code> passa a <code>true</code>.</p>
-</div>
-<div>
-<pre tabindex="0" aria-label="Configuração do worker de fundo"><code>[[worker]]
+<pre role="group" aria-label="Configuração do worker de fundo"><code>[[worker]]
 name = "batimento"
 script = "workers/batimento.php"</code></pre>
-<pre tabindex="0" aria-label="Script do worker de fundo"><code>&lt;?php
+<pre role="group" aria-label="Script do worker de fundo"><code>&lt;?php
 
 use function Solobin\stopping;
 
@@ -157,75 +168,67 @@ while (!stopping()) {
     );
     sleep(1);
 }</code></pre>
-</div>
 </section>
-
-<section class="recurso largura" aria-labelledby="erro">
-<div>
+<section aria-labelledby="erro">
 <h2 id="erro">Erro com arquivo e linha</h2>
-<p class="onde" data-parte="app"><span aria-hidden="true"><i></i><i></i><i></i></span>Na sua aplicação</p>
+<p class="where" data-part="app"><span aria-hidden="true"><i></i><i></i><i></i></span>Na sua aplicação</p>
 <p><code>solobin dev</code> relê o código a cada requisição e mostra onde quebrou. Em <code>serve</code> e no executável, a resposta é um 500 sem caminhos.</p>
-</div>
-<figure><img src="midia/erro-dev.png" width="960" height="640" loading="lazy" alt="Página de erro do modo de desenvolvimento apontando a linha 45 de routes/web.php, onde falta a chave total"><figcaption>A rota <code>/erro</code> do exemplo.</figcaption></figure>
+<figure><img src="media/erro-dev.png" width="960" height="640" loading="lazy" alt="Página de erro do modo de desenvolvimento apontando a linha 45 de routes/web.php, onde falta a chave total"><figcaption>A rota <code>/erro</code> do exemplo.</figcaption></figure>
 </section>
 </div>
 
-<section class="secao largura" aria-labelledby="php">
+<section aria-labelledby="php">
 <h2 id="php">O que o PHP tem de ruim</h2>
 <table>
 <caption>O que o solobin faz com cada problema, e o que continua sendo limite.</caption>
 <thead><tr><th scope="col">Problema</th><th scope="col">Estado</th><th scope="col">O que o solobin faz</th><th scope="col">Limite que fica</th></tr></thead>
 <tbody>
-<tr><th scope="row">Publicar exige PHP, extensões, servidor web e FPM</th><td><span class="estado resolve">resolve</span></td><td>Um executável com o PHP, as extensões, o servidor HTTP e a aplicação</td><td>Só roda no mesmo sistema e arquitetura de quem gerou. No PHP padrão o servidor usa o SQLite e o curl do sistema</td></tr>
-<tr><th scope="row">Cada requisição sobe a aplicação do zero</th><td><span class="estado resolve">resolve</span></td><td>Worker persistente: sobe uma vez por thread</td><td>Estado estático ou global passa de uma requisição para a outra</td></tr>
-<tr><th scope="row">O código não roda em paralelo</th><td><span class="estado resolve">resolve</span></td><td><code>parallel()</code> em threads do sistema, uma por núcleo</td><td>Argumentos e retorno são copiados. Uma closure por linha</td></tr>
-<tr><th scope="row">Trabalho de fundo pede Supervisor, cron ou systemd</th><td><span class="estado resolve">resolve</span></td><td>Workers de fundo no <code>solobin.toml</code>, reiniciados com espera crescente</td><td>Sem fila persistente nem agendador</td></tr>
-<tr><th scope="row">Limite de tempo não é confiável</th><td><span class="estado resolve">resolve</span></td><td>Vigia com relógio de parede; a falha de uma requisição não derruba as outras</td><td>Chamada bloqueada no sistema só é interrompida quando retorna; o cliente recebe 504 antes</td></tr>
-<tr><th scope="row">Erro só aparece quando a linha executa em produção</th><td><span class="estado atenua">atenua</span></td><td><code>solobin check</code> compila tudo e o <code>build</code> recusa erro de sintaxe</td><td>Não há verificador de tipos</td></tr>
-<tr><th scope="row">Configuração espalhada em php.ini, FPM e servidor web</th><td><span class="estado resolve">resolve</span></td><td>Um <code>solobin.toml</code> com padrões de produção</td><td>Diretivas de php.ini continuam existindo, em <code>[php].ini</code></td></tr>
-<tr><th scope="row">Qualquer .php na pasta pública é executável</th><td><span class="estado resolve">resolve</span></td><td>Só o ponto de entrada executa; <code>public/</code> nunca entrega nem roda .php</td><td></td></tr>
-<tr><th scope="row">Instalar extensão exige pecl e compilador</th><td><span class="estado atenua">atenua</span></td><td>Dois conjuntos fixos, e o <code>build</code> recusa extensão que falte</td><td>Não carrega extensão dinâmica</td></tr>
-<tr><th scope="row">Uma requisição esperando I/O ocupa uma thread</th><td><span class="estado atenua">atenua</span></td><td>Pool de threads, fila limitada e 503 quando enche</td><td>Sem I/O assíncrono, WebSocket, SSE ou streaming</td></tr>
-<tr><th scope="row">Biblioteca padrão inconsistente e conversão implícita</th><td><span class="estado nao">não resolve</span></td><td>O projeto novo nasce com <code>strict_types</code></td><td>É a linguagem</td></tr>
-<tr><th scope="row">O código-fonte vai junto com a entrega</th><td><span class="estado nao">não resolve</span></td><td>Vai compactado dentro do executável</td><td>Não é proteção: quem tem o executável extrai o fonte</td></tr>
-<tr><th scope="row">JIT</th><td><span class="estado nao">não resolve</span></td><td>Não é ligado</td><td>Indisponível em PHP com threads no macOS ARM64</td></tr>
+<tr><th scope="row">Publicar exige PHP, extensões, servidor web e FPM</th><td class="solved">resolve</td><td>Um executável com o PHP, as extensões, o servidor HTTP e a aplicação</td><td>Só roda no mesmo sistema e arquitetura de quem gerou. No PHP padrão o servidor usa o SQLite e o curl do sistema</td></tr>
+<tr><th scope="row">Cada requisição sobe a aplicação do zero</th><td class="solved">resolve</td><td>Worker persistente: sobe uma vez por thread</td><td>Estado estático ou global passa de uma requisição para a outra</td></tr>
+<tr><th scope="row">O código não roda em paralelo</th><td class="solved">resolve</td><td><code>parallel()</code> em threads do sistema, uma por núcleo</td><td>Argumentos e retorno são copiados. Uma closure por linha</td></tr>
+<tr><th scope="row">Trabalho de fundo pede Supervisor, cron ou systemd</th><td class="solved">resolve</td><td>Workers de fundo no <code>solobin.toml</code>, reiniciados com espera crescente</td><td>Sem fila persistente nem agendador</td></tr>
+<tr><th scope="row">Limite de tempo não é confiável</th><td class="solved">resolve</td><td>Vigia com relógio de parede; a falha de uma requisição não derruba as outras</td><td>Chamada bloqueada no sistema só é interrompida quando retorna; o cliente recebe 504 antes</td></tr>
+<tr><th scope="row">Erro só aparece quando a linha executa em produção</th><td class="eased">atenua</td><td><code>solobin check</code> compila tudo e o <code>build</code> recusa erro de sintaxe</td><td>Não há verificador de tipos</td></tr>
+<tr><th scope="row">Configuração espalhada em php.ini, FPM e servidor web</th><td class="solved">resolve</td><td>Um <code>solobin.toml</code> com padrões de produção</td><td>Diretivas de php.ini continuam existindo, em <code>[php].ini</code></td></tr>
+<tr><th scope="row">Qualquer .php na pasta pública é executável</th><td class="solved">resolve</td><td>Só o ponto de entrada executa; <code>public/</code> nunca entrega nem roda .php</td><td></td></tr>
+<tr><th scope="row">Instalar extensão exige pecl e compilador</th><td class="eased">atenua</td><td>Dois conjuntos fixos, e o <code>build</code> recusa extensão que falte</td><td>Não carrega extensão dinâmica</td></tr>
+<tr><th scope="row">Uma requisição esperando I/O ocupa uma thread</th><td class="eased">atenua</td><td>Pool de threads, fila limitada e 503 quando enche</td><td>Sem I/O assíncrono, WebSocket, SSE ou streaming</td></tr>
+<tr><th scope="row">Biblioteca padrão inconsistente e conversão implícita</th><td class="unsolved">não resolve</td><td>O projeto novo nasce com <code>strict_types</code></td><td>É a linguagem</td></tr>
+<tr><th scope="row">O código-fonte vai junto com a entrega</th><td class="unsolved">não resolve</td><td>Vai compactado dentro do executável</td><td>Não é proteção: quem tem o executável extrai o fonte</td></tr>
+<tr><th scope="row">JIT</th><td class="unsolved">não resolve</td><td>Não é ligado</td><td>Indisponível em PHP com threads no macOS ARM64</td></tr>
 </tbody>
 </table>
 </section>
 
-<section class="secao largura" aria-labelledby="comecar">
+<section class="closing" aria-labelledby="comecar">
 <h2 id="comecar">Começar</h2>
-<p>Por enquanto a instalação é a partir do código, no macOS arm64 ou no Ubuntu 24.04 x86_64, com Rust, <code>cc</code> e <code>make</code>.</p>
-<pre tabindex="0" aria-label="Comandos para começar"><code>git clone https://github.com/edsuuu/solobin
-cd solobin
-scripts/prova.sh release
-solobin="$PWD/target/minimo/release/solobin"
-"$solobin" new ../loja &amp;&amp; cd ../loja
-"$solobin" dev    # Ctrl+C para parar
-"$solobin" build  # gera ./loja</code></pre>
+<div class="single">
+<svg viewBox="229 -124 747 248" preserveAspectRatio="none" role="img" aria-label="As três peças rosqueadas em uma só."><use href="#piece-php"/><use href="#piece-http"/><use href="#piece-app"/></svg>
+<p class="engraved"><b>./loja</b> 13,5 MB</p>
+</div>
+<div class="build">
+<p class="command"><span><b>$</b> <span id="install">git clone https://github.com/edsuuu/solobin &amp;&amp; cd solobin &amp;&amp; scripts/prova.sh release</span></span></p>
+<button type="button" data-copy="install" hidden>Copiar</button>
+</div>
+<p class="output" id="copied" role="status"></p>
+<div class="heading">
+<div>
+<p>Por enquanto a instalação é a partir do código, no macOS arm64 ou no Ubuntu 24.04 x86_64, com Rust, <code>cc</code> e <code>make</code>. O comando compila o PHP e o runtime em alguns minutos.</p>
 <p>Quem só quer servir Laravel rápido hoje fica melhor com o FrankenPHP e o Octane.</p>
+</div>
+<ol class="steps">
+<li><code>export PATH="$PWD/target/minimo/release:<wbr>$PATH"</code> põe o solobin no terminal</li>
+<li><code>solobin new ../loja &amp;&amp; cd ../loja</code> cria o projeto</li>
+<li><code>solobin dev</code> sobe em desenvolvimento, até Ctrl+C</li>
+<li><code>solobin build</code> gera <code>./loja</code></li>
+</ol>
+</div>
 </section>
 </main>
 <footer>
-<div class="largura">
 <p>Antes de usar em produção, leia os <a href="https://github.com/edsuuu/solobin#limites-conhecidos">limites conhecidos</a>.</p>
-<p>Apache-2.0. A fonte dos títulos é a Lilex, sob a <a href="fontes/OFL.txt">SIL Open Font License</a>.</p>
-</div>
+<p>Apache-2.0. A fonte dos títulos é a Lilex, sob a <a href="fonts/OFL.txt">SIL Open Font License</a>.</p>
 </footer>
-<script>
-const opening = document.querySelector('.abertura')
-const button = opening.querySelector('button')
-const output = opening.querySelector('.saida')
-const lines = output.innerHTML
-const show = (state) => {
-  opening.dataset.estado = state
-  output.innerHTML = state === 'montada' ? lines : ''
-  button.textContent = state === 'montada' ? 'Desmontar' : 'Montar'
-}
-opening.classList.add('interativa')
-button.hidden = false
-show('aberta')
-button.addEventListener('click', () => show(opening.dataset.estado === 'montada' ? 'aberta' : 'montada'))
-</script>
+<script src="page.js"></script>
 </body>
 </html>

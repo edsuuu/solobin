@@ -1,7 +1,7 @@
 #!/bin/sh
 # Uso: scripts/conferir-repo.sh [--midia]
 # Confere arquivos de comunidade, workflows, página e exemplo. Usa a porta 4239 e o binário de release.
-# Com --midia, confere também as gravações de site/midia e, no Chrome sem janela, a página.
+# Com --midia, confere também as gravações de site/media. A página tem teste próprio: cd qa && npm ci && npm test.
 set -eu
 
 cd "$(dirname "$0")/.."
@@ -15,7 +15,7 @@ fail() {
 for file in README.md README.en.md LICENSE NOTICE CONTRIBUTING.md CODE_OF_CONDUCT.md SECURITY.md \
     .github/ISSUE_TEMPLATE/bug.yml .github/ISSUE_TEMPLATE/ideia.yml .github/ISSUE_TEMPLATE/config.yml \
     .github/pull_request_template.md .github/workflows/ci.yml .github/workflows/pages.yml \
-    docs/primeiras-tarefas.md site/index.html site/estilo.css site/fontes/OFL.txt; do
+    docs/primeiras-tarefas.md site/index.html site/styles.css site/page.js site/fonts/OFL.txt docs/design-system.html; do
     [ -s "$file" ] || fail "falta $file"
 done
 
@@ -26,7 +26,7 @@ done
 # licenses/, as bibliotecas embutidas e os arquivos de trava trazem os e-mails que os autores publicaram.
 published() {
     git ls-files -z --cached --others --exclude-standard -- . ':!licenses' ':!php/vendor' ':!*.lock' \
-        ':!site/fontes/OFL.txt' ':!LICENSE'
+        ':!site/fonts/OFL.txt' ':!LICENSE'
 }
 if published | xargs -0 grep -IlE '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'; then
     fail "há endereço de e-mail nos arquivos acima"
@@ -37,13 +37,13 @@ if published | xargs -0 grep -IlE "/Users""/[a-z]"; then
 fi
 
 if grep -nE "(src|poster)=\"(https?:)?//|<link[^>]*href=\"(https?:)?//" site/index.html ||
-    grep -nE "url\(['\"]?(https?:)?//|@import" site/estilo.css; then
+    grep -nE "url\(['\"]?(https?:)?//|@import" site/styles.css; then
     fail "a página pede recurso de fora"
 fi
 
 {
     grep -oE '(src|href|poster)="[^"]+"' site/index.html | cut -d'"' -f2
-    grep -oE 'url\([^)]+\)' site/estilo.css | sed "s/url(//; s/)//; s/['\"]//g"
+    grep -oE 'url\([^)]+\)' site/styles.css | sed "s/url(//; s/)//; s/['\"]//g"
 } | while IFS= read -r reference; do
     case $reference in
         http*|\#*|data:*) ;;
@@ -121,11 +121,10 @@ cd "$OLDPWD"
 
 if [ "${1:-}" = --midia ]; then
     for file in terminal.mp4 app.png erro-dev.png; do
-        [ -s "site/midia/$file" ] || fail "falta site/midia/$file"
+        [ -s "site/media/$file" ] || fail "falta site/media/$file"
     done
-    seconds=$(ffprobe -v error -show_entries format=duration -of csv=p=0 site/midia/terminal.mp4)
+    seconds=$(ffprobe -v error -show_entries format=duration -of csv=p=0 site/media/terminal.mp4)
     awk -v seconds="$seconds" 'BEGIN { exit !(seconds > 5) }' || fail "o vídeo tem só $seconds s"
-    node scripts/conferir-pagina.mjs "$work" || fail "a conferência da página falhou"
 fi
 
 echo "conferir-repo: aprovado"

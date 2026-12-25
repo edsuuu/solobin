@@ -1,2 +1,5 @@
 .php/
 target/
+qa/node_modules/
+qa/results/
+qa/.firefox/

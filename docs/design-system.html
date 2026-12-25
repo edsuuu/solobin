@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design system do solobin</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../site/styles.css">
+<style>
+.colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--s4); margin: var(--s4) 0 0; padding: 0; list-style: none; }
+.colors li { border-top: 72px solid var(--color); padding-top: var(--s2); outline: 1px solid var(--line); outline-offset: 0; padding: var(--s2) var(--s3); }
+.colors code { display: block; }
+.states { display: flex; flex-wrap: wrap; gap: var(--s4); margin-top: var(--s4); }
+.states figcaption { max-width: 16rem; }
+.rules { margin: var(--s4) 0 0; padding-left: 1.25rem; max-width: 44rem; }
+.rules li { margin-top: var(--s2); }
+.sample { margin-top: var(--s4); }
+h3 + pre { margin-top: var(--s2); }
+.sample h3 + h3 { margin-top: var(--s2); }
+.sample p { margin: var(--s2) 0; max-width: none; }
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header>
+<nav aria-label="Seções">
+<strong class="brand"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><circle cx="16" cy="16" r="15"/><path d="M16 6.5l8.2 4.75v9.5L16 25.5l-8.2-4.75v-9.5z"/></svg>solobin</strong>
+<a href="#cores">Cores</a>
+<a href="#letra">Letra</a>
+<a href="#peca">Peça</a>
+<a href="#componentes">Componentes</a>
+</nav>
+</header>
+<main id="conteudo" tabindex="-1">
+<!--pieces-->
+<svg class="pieces" width="0" height="0" aria-hidden="true"><defs>
+<linearGradient id="steel" x2="0" y2="1"><stop offset="0" stop-color="#59636c"/><stop offset="0.1" stop-color="#a3aeb7"/><stop offset="0.24" stop-color="#f3f6f8"/><stop offset="0.4" stop-color="#cdd5db"/><stop offset="0.74" stop-color="#98a3ac"/><stop offset="0.93" stop-color="#4b545c"/><stop offset="1" stop-color="#6b767f"/></linearGradient>
+<linearGradient id="steel-light" x2="0" y2="1"><stop offset="0" stop-color="#7d8891"/><stop offset="0.24" stop-color="#fff"/><stop offset="0.55" stop-color="#dde3e7"/><stop offset="1" stop-color="#77828b"/></linearGradient>
+<linearGradient id="steel-dark" x2="0" y2="1"><stop offset="0" stop-color="#2f363c"/><stop offset="0.24" stop-color="#a9b4bc"/><stop offset="0.6" stop-color="#59636c"/><stop offset="1" stop-color="#262c31"/></linearGradient>
+<linearGradient id="steel-face" x2="1" y2=".8"><stop offset="0" stop-color="#c9d1d7"/><stop offset="0.5" stop-color="#97a2ab"/><stop offset="1" stop-color="#6d7881"/></linearGradient>
+<linearGradient id="bore" x2="0" y2="1"><stop offset="0" stop-color="#0c0e10"/><stop offset="1" stop-color="#333b42"/></linearGradient>
+<linearGradient id="red" x2="0" y2="1"><stop offset="0" stop-color="#7d0f22"/><stop offset="0.1" stop-color="#c81e3a"/><stop offset="0.2" stop-color="#ff7383"/><stop offset="0.31" stop-color="#cc2643"/><stop offset="0.7" stop-color="#a81530"/><stop offset="0.93" stop-color="#650a1a"/><stop offset="1" stop-color="#8a1228"/></linearGradient>
+<linearGradient id="red-light" x2="0" y2="1"><stop offset="0" stop-color="#b51a35"/><stop offset="0.2" stop-color="#ffb0b9"/><stop offset="0.5" stop-color="#e03a54"/><stop offset="1" stop-color="#93142b"/></linearGradient>
+<linearGradient id="red-dark" x2="0" y2="1"><stop offset="0" stop-color="#4d0713"/><stop offset="0.2" stop-color="#e0405a"/><stop offset="0.6" stop-color="#86102a"/><stop offset="1" stop-color="#3d0510"/></linearGradient>
+<linearGradient id="red-face" x2="1" y2=".8"><stop offset="0" stop-color="#e23b56"/><stop offset="0.5" stop-color="#c81e3a"/><stop offset="1" stop-color="#8f132a"/></linearGradient>
+<clipPath id="outside"><path d="M718-400V-56A12.32 56 0 0 0 718 56V400H3000V-400Z"/></clipPath>
+<clipPath id="slot-window"><rect x="541" y="-13" width="85" height="26" rx="20" ry="13"/></clipPath>
+<g id="piece-shaft"><g class="shaft"><path fill="url(#red-light)" d="M762 -44L770 -50A11 50 0 0 1 770 50L762 44A9.68 44 0 0 1 762 -44Z"/><path fill="url(#red-dark)" d="M770 -46L774 -52A11.44 52 0 0 1 774 52L770 46A10.12 46 0 0 1 770 -46Z"/><path fill="url(#red)" d="M774 -52L778 -46A10.12 46 0 0 1 778 46L774 52A11.44 52 0 0 1 774 -52Z"/><path fill="url(#red-dark)" d="M778 -46L782 -52A11.44 52 0 0 1 782 52L778 46A10.12 46 0 0 1 778 -46Z"/><path fill="url(#red)" d="M782 -52L786 -46A10.12 46 0 0 1 786 46L782 52A11.44 52 0 0 1 782 -52Z"/><path fill="url(#red-dark)" d="M786 -46L790 -52A11.44 52 0 0 1 790 52L786 46A10.12 46 0 0 1 786 -46Z"/><path fill="url(#red)" d="M790 -52L794 -46A10.12 46 0 0 1 794 46L790 52A11.44 52 0 0 1 790 -52Z"/><path fill="url(#red-dark)" d="M794 -46L798 -52A11.44 52 0 0 1 798 52L794 46A10.12 46 0 0 1 794 -46Z"/><path fill="url(#red)" d="M798 -52L802 -46A10.12 46 0 0 1 802 46L798 52A11.44 52 0 0 1 798 -52Z"/><path fill="url(#red-dark)" d="M802 -46L806 -52A11.44 52 0 0 1 806 52L802 46A10.12 46 0 0 1 802 -46Z"/><path fill="url(#red)" d="M806 -52L810 -46A10.12 46 0 0 1 810 46L806 52A11.44 52 0 0 1 806 -52Z"/><path fill="url(#red-dark)" d="M810 -46L814 -52A11.44 52 0 0 1 814 52L810 46A10.12 46 0 0 1 810 -46Z"/><path fill="url(#red)" d="M814 -52L818 -46A10.12 46 0 0 1 818 46L814 52A11.44 52 0 0 1 814 -52Z"/><path fill="url(#red-dark)" d="M818 -46L822 -52A11.44 52 0 0 1 822 52L818 46A10.12 46 0 0 1 818 -46Z"/><path fill="url(#red)" d="M822 -52L826 -46A10.12 46 0 0 1 826 46L822 52A11.44 52 0 0 1 822 -52Z"/><path fill="url(#red-dark)" d="M826 -46L830 -52A11.44 52 0 0 1 830 52L826 46A10.12 46 0 0 1 826 -46Z"/><path fill="url(#red)" d="M830 -52L834 -46A10.12 46 0 0 1 834 46L830 52A11.44 52 0 0 1 830 -52Z"/><path fill="url(#red-dark)" d="M834 -46L838 -52A11.44 52 0 0 1 838 52L834 46A10.12 46 0 0 1 834 -46Z"/><path fill="url(#red)" d="M838 -52L842 -46A10.12 46 0 0 1 842 46L838 52A11.44 52 0 0 1 838 -52Z"/><path fill="url(#red)" d="M842 -52L1020 -52A11.44 52 0 0 1 1020 52L842 52A11.44 52 0 0 1 842 -52Z"/></g></g>
+<g id="piece-php" class="piece php"><path fill="url(#steel-light)" d="M36 -112L44 -120A26.4 120 0 0 1 44 120L36 112A24.64 112 0 0 1 36 -112Z"/><path fill="url(#steel)" d="M44 -120L330 -120A26.4 120 0 0 1 330 120L44 120A26.4 120 0 0 1 44 -120Z"/><path fill="url(#steel-light)" d="M330 -120L338 -112A24.64 112 0 0 1 338 112L330 120A26.4 120 0 0 1 330 -120Z"/><ellipse cx="338" rx="24.64" ry="112" fill="url(#steel-face)"/><path fill="url(#steel-dark)" d="M338 -88L342 -94A20.68 94 0 0 1 342 94L338 88A19.36 88 0 0 1 338 -88Z"/><path fill="url(#steel)" d="M342 -94L346 -88A19.36 88 0 0 1 346 88L342 94A20.68 94 0 0 1 342 -94Z"/><path fill="url(#steel-dark)" d="M346 -88L350 -94A20.68 94 0 0 1 350 94L346 88A19.36 88 0 0 1 346 -88Z"/><path fill="url(#steel)" d="M350 -94L354 -88A19.36 88 0 0 1 354 88L350 94A20.68 94 0 0 1 350 -94Z"/><path fill="url(#steel-dark)" d="M354 -88L358 -94A20.68 94 0 0 1 358 94L354 88A19.36 88 0 0 1 354 -88Z"/><path fill="url(#steel)" d="M358 -94L362 -88A19.36 88 0 0 1 362 88L358 94A20.68 94 0 0 1 358 -94Z"/><path fill="url(#steel-dark)" d="M362 -88L366 -94A20.68 94 0 0 1 366 94L362 88A19.36 88 0 0 1 362 -88Z"/><path fill="url(#steel)" d="M366 -94L370 -88A19.36 88 0 0 1 370 88L366 94A20.68 94 0 0 1 366 -94Z"/><path fill="url(#steel-dark)" d="M370 -88L374 -94A20.68 94 0 0 1 374 94L370 88A19.36 88 0 0 1 370 -88Z"/><path fill="url(#steel)" d="M374 -94L378 -88A19.36 88 0 0 1 378 88L374 94A20.68 94 0 0 1 374 -94Z"/><ellipse cx="378" rx="19.36" ry="88" fill="url(#steel-face)"/><ellipse cx="378" rx="12.32" ry="56" fill="url(#bore)"/><path d="M72 -118.5A26.07 118.5 0 0 0 72 118.5" class="groove"/><path d="M75 -118.5A26.07 118.5 0 0 0 75 118.5" class="groove-light"/><path d="M84 -118.5A26.07 118.5 0 0 0 84 118.5" class="groove"/><path d="M87 -118.5A26.07 118.5 0 0 0 87 118.5" class="groove-light"/><path d="M96 -118.5A26.07 118.5 0 0 0 96 118.5" class="groove"/><path d="M99 -118.5A26.07 118.5 0 0 0 99 118.5" class="groove-light"/></g>
+<g id="piece-http" class="piece http"><path fill="url(#steel-light)" d="M446 -112L454 -120A26.4 120 0 0 1 454 120L446 112A24.64 112 0 0 1 446 -112Z"/><path fill="url(#steel)" d="M454 -120L670 -120A26.4 120 0 0 1 670 120L454 120A26.4 120 0 0 1 454 -120Z"/><path fill="url(#steel-light)" d="M670 -120L678 -112A24.64 112 0 0 1 678 112L670 120A26.4 120 0 0 1 670 -120Z"/><ellipse cx="678" rx="24.64" ry="112" fill="url(#steel-face)"/><path fill="url(#steel-dark)" d="M678 -88L682 -94A20.68 94 0 0 1 682 94L678 88A19.36 88 0 0 1 678 -88Z"/><path fill="url(#steel)" d="M682 -94L686 -88A19.36 88 0 0 1 686 88L682 94A20.68 94 0 0 1 682 -94Z"/><path fill="url(#steel-dark)" d="M686 -88L690 -94A20.68 94 0 0 1 690 94L686 88A19.36 88 0 0 1 686 -88Z"/><path fill="url(#steel)" d="M690 -94L694 -88A19.36 88 0 0 1 694 88L690 94A20.68 94 0 0 1 690 -94Z"/><path fill="url(#steel-dark)" d="M694 -88L698 -94A20.68 94 0 0 1 698 94L694 88A19.36 88 0 0 1 694 -88Z"/><path fill="url(#steel)" d="M698 -94L702 -88A19.36 88 0 0 1 702 88L698 94A20.68 94 0 0 1 698 -94Z"/><path fill="url(#steel-dark)" d="M702 -88L706 -94A20.68 94 0 0 1 706 94L702 88A19.36 88 0 0 1 702 -88Z"/><path fill="url(#steel)" d="M706 -94L710 -88A19.36 88 0 0 1 710 88L706 94A20.68 94 0 0 1 706 -94Z"/><path fill="url(#steel-dark)" d="M710 -88L714 -94A20.68 94 0 0 1 714 94L710 88A19.36 88 0 0 1 710 -88Z"/><path fill="url(#steel)" d="M714 -94L718 -88A19.36 88 0 0 1 718 88L714 94A20.68 94 0 0 1 714 -94Z"/><ellipse cx="718" rx="19.36" ry="88" fill="url(#steel-face)"/><ellipse cx="718" rx="12.32" ry="56" fill="url(#bore)"/><g class="slot" style="--step:0"><rect x="541" y="-13" width="85" height="26" rx="20" ry="13"/><path d="M557 14.5H610"/></g><g class="slot" style="--step:1"><rect x="541" y="-13" width="85" height="26" rx="20" ry="13"/><path d="M557 14.5H610"/></g><g class="slot" style="--step:2"><rect x="541" y="-13" width="85" height="26" rx="20" ry="13"/><path d="M557 14.5H610"/></g><g class="slot" style="--step:3"><rect x="541" y="-13" width="85" height="26" rx="20" ry="13"/><path d="M557 14.5H610"/></g><g class="slot" style="--step:4"><rect x="541" y="-13" width="85" height="26" rx="20" ry="13"/><path d="M557 14.5H610"/></g><g class="slot" style="--step:5"><rect x="541" y="-13" width="85" height="26" rx="20" ry="13"/><path d="M557 14.5H610"/></g><g class="slot" style="--step:6"><rect x="541" y="-13" width="85" height="26" rx="20" ry="13"/><path d="M557 14.5H610"/></g><g class="slot" style="--step:7"><rect x="541" y="-13" width="85" height="26" rx="20" ry="13"/><path d="M557 14.5H610"/></g><g clip-path="url(#slot-window)"><use href="#piece-shaft"/></g><g clip-path="url(#outside)"><use href="#piece-shaft"/></g></g>
+<g id="piece-app" class="piece app"><path fill="url(#red-light)" d="M1016 -112L1024 -120A26.4 120 0 0 1 1024 120L1016 112A24.64 112 0 0 1 1016 -112Z"/><path fill="url(#red)" d="M1024 -120L1160 -120A26.4 120 0 0 1 1160 120L1024 120A26.4 120 0 0 1 1024 -120Z"/><path fill="url(#red-light)" d="M1160 -120L1168 -112A24.64 112 0 0 1 1168 112L1160 120A26.4 120 0 0 1 1160 -120Z"/><ellipse cx="1168" rx="24.64" ry="112" fill="url(#red-face)"/><g transform="translate(1168 0) scale(.22 1)"><polygon class="socket" points="0,-62 53.7,-31 53.7,31 0,62 -53.7,31 -53.7,-31"/></g></g>
+</defs></svg>
+<!--/pieces-->
+<section aria-labelledby="ideia">
+<h1 id="ideia">Design system do solobin</h1>
+<p>A página é uma chapa de aço escovado, com três peças que rosqueiam e viram uma. O que é nome fica gravado na peça; o que é código fica fresado na chapa. Os valores valem em <code>site/styles.css</code>, e esta página usa o mesmo arquivo.</p>
+<ul class="rules">
+<li>Vermelho marca a aplicação, a ação, o link e a peça de que o texto fala. O resto é aço.</li>
+<li>As peças têm a mesma cor nos dois temas. Só a chapa muda.</li>
+<li>Título não passa de 28 px. O que é grande é a peça e o número medido.</li>
+<li>Caixa alta só no que está gravado na peça.</li>
+</ul>
+</section>
+
+<section aria-labelledby="cores">
+<h2 id="cores">Cores</h2>
+<ul class="colors">
+<li style="--color: var(--background)"><code>--background</code>#D5DADF no claro, #14171A no escuro</li>
+<li style="--color: var(--text)"><code>--text</code>#14171A no claro, #E9EDF0 no escuro</li>
+<li style="--color: var(--text-soft)"><code>--text-soft</code>#3F4850 no claro, #A9B4BC no escuro</li>
+<li style="--color: var(--accent)"><code>--accent</code>#B3152F no claro, #FF5A72 no escuro</li>
+<li style="--color: var(--on-accent)"><code>--on-accent</code>#FFFFFF no claro, #14171A no escuro</li>
+<li style="--color: var(--line)"><code>--line</code>#98A4AD no claro, #2F363C no escuro, só em divisória</li>
+<li style="--color: var(--milled)"><code>--milled</code>#C9D0D6 no claro, #0D0F11 no escuro, no fundo do código</li>
+</ul>
+</section>
+
+<section aria-labelledby="letra">
+<h2 id="letra">Letra e espaço</h2>
+<div class="sample">
+<h3 style="font-size: var(--heading)">Lilex 700, 28 px, nos títulos de seção</h3>
+<h3>Lilex 700, 18 px, no nome da peça</h3>
+<p>Fonte do sistema, 17 px, no texto: ação, você, até, é, à.</p>
+<p class="soft"><small>Fonte do sistema, 15 px, na legenda e na condição da medida.</small></p>
+<p><code>Mono do sistema no código</code></p>
+</div>
+<p>Espaços de 4, 8, 16, 24, 48 e 96 px (<code>--s1</code> a <code>--s6</code>). Raio de 2 px em botão, código e imagem.</p>
+</section>
+
+<section aria-labelledby="peca">
+<h2 id="peca">Peça</h2>
+<p>Três estados: solta, rosqueando e montada. São 900 ms com <code>cubic-bezier(.4, 0, .2, 1)</code>: em 450 ms o anel dá 1,5 volta e entra no PHP; nos outros 450 ms o parafuso dá 1,5 volta e fecha. Desmontar faz o caminho contrário. Com movimento reduzido, a troca é na hora. Abaixo de 900 px de largura, as peças ficam em pé no mesmo eixo.</p>
+</section>
+<div class="opening" data-state="apart">
+<div class="stage">
+<svg viewBox="0 -124 1200 248" preserveAspectRatio="none" role="img" aria-label="As três peças da página."><use href="#piece-php"/><use href="#piece-http"/><use href="#piece-app"/></svg>
+<p class="engraved name php">PHP 8.5</p>
+<p class="engraved name http">Servidor HTTP</p>
+<p class="engraved name app">Sua aplicação</p>
+<p class="engraved file"><b>./loja</b> 13,5 MB</p>
+</div>
+<div class="build">
+<p class="command"><span>~/loja</span> <span><b>$</b> solobin build<i class="cursor"></i></span></p>
+<button type="button" hidden>Montar</button>
+</div>
+<p class="output" role="status">3 arquivo(s) sem erro de sintaxe<br>~/loja/loja (13.5 MB em 61 ms), gerado para macOS arm64</p>
+</div>
+
+<section aria-labelledby="componentes">
+<h2 id="componentes">Componentes</h2>
+<div class="states">
+<figure><button type="button">Montar</button><figcaption>Normal. Com o mouse em cima escurece; pressionado desce 1 px e perde a sombra.</figcaption></figure>
+<figure><button type="button" aria-disabled="true">Montando</button><figcaption>Ocupado. Continua com o foco e ignora o clique.</figcaption></figure>
+<figure><button type="button" style="outline: 2px solid var(--accent); outline-offset: 2px">Montar</button><figcaption>Com foco: contorno de 2 px, afastado 2 px.</figcaption></figure>
+</div>
+<div class="build" style="padding-inline: 0">
+<p class="command"><span><b>$</b> <span id="command-sample">solobin new loja</span></span></p>
+<button type="button" data-copy="command-sample" hidden>Copiar</button>
+</div>
+<p class="output" id="copied" role="status" style="padding: 0"></p>
+<div class="heading sample">
+<div>
+<h3>Onde acontece</h3>
+<p class="where" data-part="php"><span aria-hidden="true"><i></i><i></i><i></i></span>No PHP</p>
+<p class="where" data-part="http"><span aria-hidden="true"><i></i><i></i><i></i></span>No servidor HTTP</p>
+<p class="where" data-part="app"><span aria-hidden="true"><i></i><i></i><i></i></span>Na sua aplicação</p>
+</div>
+<div>
+<h3>Passos</h3>
+<ol class="steps"><li><code>solobin dev</code> sobe em desenvolvimento</li><li><code>solobin build</code> gera <code>./loja</code></li></ol>
+</div>
+</div>
+<div class="heading sample">
+<div>
+<h3>Código fresado</h3>
+<pre role="group" aria-label="Exemplo de código"><code>Route::get('/',
+    fn () =&gt; view('inicio'));</code></pre>
+</div>
+<div>
+<h3>Barras de tempo</h3>
+<dl class="rods"><dt>Uma depois da outra</dt><dd style="--share:100%"><b>227 ms</b></dd><dt>Com <code>parallel()</code></dt><dd style="--share:60.35%"><b>137 ms</b></dd></dl>
+</div>
+</div>
+<table>
+<caption>Tabela de problemas. No celular cada linha vira um bloco.</caption>
+<thead><tr><th scope="col">Problema</th><th scope="col">Estado</th><th scope="col">O que o solobin faz</th><th scope="col">Limite que fica</th></tr></thead>
+<tbody>
+<tr><th scope="row">O código não roda em paralelo</th><td class="solved">resolve</td><td><code>parallel()</code> em threads do sistema</td><td>Argumentos e retorno são copiados</td></tr>
+<tr><th scope="row">Erro só aparece em produção</th><td class="eased">atenua</td><td><code>solobin check</code> compila tudo</td><td>Não há verificador de tipos</td></tr>
+<tr><th scope="row">JIT</th><td class="unsolved">não resolve</td><td>Não é ligado</td><td>Indisponível em PHP com threads no macOS ARM64</td></tr>
+</tbody>
+</table>
+</section>
+<section class="workers" aria-label="Número medido">
+<p class="number">32.164</p>
+<p class="unit">O número medido é a única letra grande: 24% da largura da tela, ou 20% a partir de 1024 px, com espaço de −0,02 em para um algarismo não encostar no outro. A condição da medida fica sempre junto, com o comando numa linha só (<code>ab -k -c 32 -n 20000</code>).</p>
+</section>
+</main>
+<footer><p>Lilex, sob a <a href="../site/fonts/OFL.txt">SIL Open Font License</a>.</p></footer>
+<script src="../site/page.js"></script>
+</body>
+</html>

@@ -9,7 +9,7 @@ import { openChrome } from './chrome.mjs'
 
 const [, , binary, work] = process.argv
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const media = join(root, 'site/midia')
+const media = join(root, 'site/media')
 const PORT = 4239
 const url = `http://127.0.0.1:${PORT}`
 const servers = new Set()
@@ -93,7 +93,7 @@ async function session() {
 }
 
 const TERMINAL = `<!doctype html><meta charset="utf-8"><style>
-@font-face { font-family: Lilex; src: url(file://${join(root, 'site/fontes/lilex-bold.woff2')}); font-weight: 700; }
+@font-face { font-family: Lilex; src: url(file://${join(root, 'site/fonts/lilex-bold.woff2')}); font-weight: 700; }
 body { margin: 0; width: 960px; height: 640px; overflow: hidden; background: #14171A; color: #E9EDF0;
   font: 19px/29px Menlo, monospace; display: flex; flex-direction: column; }
 header { padding: 12px 24px; border-bottom: 4px solid #C81E3A; font: 700 18px Lilex, monospace; }
@@ -156,7 +156,7 @@ try {
   chrome = await openChrome(join(work, 'chrome'))
   await video(chrome)
   await pages(chrome)
-  console.log('Mídias em site/midia: terminal.mp4, terminal.png, app.png, erro-dev.png')
+  console.log('Mídias em site/media: terminal.mp4, terminal.png, app.png, erro-dev.png')
 } finally {
   await chrome?.close()
   servers.forEach((server) => server.kill('SIGKILL'))
