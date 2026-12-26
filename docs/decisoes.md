@@ -1,5 +1,7 @@
 # solobin: decisões tomadas sem consulta
 
+> **Nota de 26/12/2026.** Cada entrada vale para a data dela. O que elas dizem não ter rodado por falta de publicação já rodou: CI em Linux e macOS ([51794172267](https://github.com/edsuuu/solobin/actions/runs/51794172267)) e a página ([51794172303](https://github.com/edsuuu/solobin/actions/runs/51794172303)). O estado atual está em [validacao.md](validacao.md).
+
 Registro do planejamento de 22/12/2026. Os motivos técnicos estão em `arquitetura.md`.
 
 ## Produto

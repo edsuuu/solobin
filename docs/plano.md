@@ -257,6 +257,6 @@ Entradas que o objetivo implica e que quebram na mão de quem usa. Cada uma tem 
 
 - Só se a T5 não conseguir compilar as ferramentas em `.php/tools`: `brew install automake re2c bison`, que o StaticPHP exige no macOS.
 - `GITHUB_TOKEN` (somente leitura pública) no ambiente, só se o StaticPHP precisar baixar algo além do que já está em `.php/spc/downloads/`.
-- Publicar o repositório para o CI de Linux rodar e para existir runtime de Linux para o `--stub`.
+- Um runtime de Linux para baixar e usar no `--stub`: o CI de Linux já roda ([51794172267](https://github.com/edsuuu/solobin/actions/runs/51794172267)), mas não guarda o que compila, e não há release.
 - Conta e certificado Apple para assinar e notarizar; sem isso o binário baixado da internet é barrado pelo Gatekeeper.
 - Máquina Windows e aparelho Android para as etapas 2 e 3.

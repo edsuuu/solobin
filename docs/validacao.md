@@ -20,7 +20,7 @@ Correções da revisão, conferidas na mesma rodada de 309:
 | Opção ou variável partida em comando (`-c`, `$PATH`) | partia em 1440 e em 375 px | não parte em nenhuma das 17 larguras; o teste acusa |
 | Link vermelho no pior pixel da chapa, no claro | 4,50:1 | 4,73:1 nos três navegadores, em densidade 1 e 2 |
 
-Não testado: o job `pagina` no Linux do GitHub, a página publicada, leitor de tela, aparelho de verdade e os scripts de gravação depois da troca de `site/midia` por `site/media`. O trecho que `tests/fundo.rs` lê da página continua igual, mas o teste em Rust não rodou.
+Passaram depois, na execução [51794172267](https://github.com/edsuuu/solobin/actions/runs/51794172267): o job `pagina` no Linux do GitHub, com 309 testes, e `tests/fundo.rs`, que lê um trecho da página. A página publicada responde 200 e é igual à da `main`, mas não foi aberta em navegador depois do envio. Não testado: leitor de tela, aparelho de verdade e os scripts de gravação depois da troca de `site/midia` por `site/media`.
 
 ## Troca de nome para solobin (23/12/2026)
 
@@ -41,7 +41,7 @@ Conferida no mesmo Mac arm64, dividido com outras compilações. Os dois PHP for
 
 A página foi aberta no Chrome sem janela em 375, 768 e 1440 px, claro e escuro, antes, durante e depois de encaixar as peças. Sem rolagem horizontal; menor contraste nos textos em HTML de 5,67 no escuro e 5,86 no claro. Abaixo de 640 px o código não quebra linha: só o bloco de "Começar" passa da largura em 375 px, e rola dentro da própria caixa. O botão recebe foco pelo Tab, com contorno visível, e responde ao Enter. Com movimento reduzido, encaixa na hora. As imagens estão em `docs/evidencias/design/`.
 
-Não testado: os workflows no repositório com o nome novo, o CI no Linux depois da troca, a página publicada, leitor de tela, Safari e Firefox.
+Passaram depois da troca: o CI em Linux e macOS, com o Firefox do Playwright ([51794172267](https://github.com/edsuuu/solobin/actions/runs/51794172267)), e a publicação da página ([51794172303](https://github.com/edsuuu/solobin/actions/runs/51794172303)). Não testado: leitor de tela e Safari.
 
 ## Rodada anterior
 
@@ -52,7 +52,7 @@ Terceira rodada, feita do zero em 23/12/2026 sobre o commit `c5a90df`, antes da 
 ### Como foi feito
 
 - Clone do repositório local em pasta temporária vazia, sem PHP nem binário aproveitado de antes, e README seguido na ordem.
-- O `git clone` do README aponta para o GitHub, que ainda não foi publicado: **não testado**.
+- O `git clone` do README aponta para o GitHub, onde o repositório ainda não estava. Em 26/12/2026 ele funcionou sem credencial, no commit `351ddd7`; os passos seguintes não foram refeitos a partir dele.
 - Portas 4230 a 4239, e `SOLOBIN_CACHE` na pasta temporária. Uma exceção: para conferir a porta padrão, o executável ficou cerca de 1 s na 8000, que estava livre, mas fica fora da faixa combinada para esta máquina.
 - Trabalho pesado na fila do programa, com `CARGO_BUILD_JOBS=2`; os tempos incluem a espera na fila.
 
@@ -92,8 +92,8 @@ Terceira rodada, feita do zero em 23/12/2026 sobre o commit `c5a90df`, antes da 
 | 13 | Limites de entrada | passou | `limites`: 2 testes; à mão, 51 MB com limite de 50 deu 413 em 3 ms, e cabeçalho lento fechou em 2,00 s (limite 2 s) |
 | 14 | Modo de desenvolvimento | passou | `dev`: 4 testes; à mão, `olá` virou `alterado` sem reiniciar; o `dev` mostra mensagem, arquivo e linha, e o `serve` só `Erro interno` |
 | 15 | Laravel no modo clássico | passou | `PHP_ROOT=.php/completo scripts/prova.sh todos` inclui o teste `laravel`; roteiro à mão abaixo |
-| 16 | Documentação | passou | o README levou ao binário rodando sem passo faltando, fora o `git clone`, que espera a publicação; traz tudo o que o critério pede, e existe `README.en.md` |
-| 17 | Linux | passou, no CI | `scripts/prova.sh todos` saiu 0 em Ubuntu 24.04 x86_64 no primeiro push |
+| 16 | Documentação | passou | o README levou ao binário rodando sem passo faltando, com o clone da pasta local (o `git clone` do GitHub foi conferido depois, à parte); traz tudo o que o critério pede, e existe `README.en.md` |
+| 17 | Linux | passou, no CI | `scripts/prova.sh todos` saiu 0 em Ubuntu 24.04 x86_64 no primeiro push ([51323495250](https://github.com/edsuuu/solobin/actions/runs/51323495250)) e na `main` de hoje ([51794172267](https://github.com/edsuuu/solobin/actions/runs/51794172267)) |
 
 #### Laravel à mão
 

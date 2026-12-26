@@ -14,7 +14,7 @@ scp loja servidor:           # o servidor não tem PHP instalado, mas tem o mesm
 ./loja                       # serve a aplicação
 ```
 
-O executável vale para o sistema e a arquitetura em que o `build` rodou, e o `build` diz o alvo ao terminar (`gerado para macOS arm64`). Gerado no Mac e copiado para um servidor Linux, ele não inicia (`Exec format error`). Para Linux, rode o `build` em Linux (na própria máquina ou no CI) ou passe `--stub` com um runtime de Linux. Na v1 esse runtime só existe depois da publicação. Em Linux, a execução foi testada só no Ubuntu 24.04 x86_64, no CI, com o `build` feito ali mesmo; `--stub` não foi testado rodando.
+O executável vale para o sistema e a arquitetura em que o `build` rodou, e o `build` diz o alvo ao terminar (`gerado para macOS arm64`). Gerado no Mac e copiado para um servidor Linux, ele não inicia (`Exec format error`). Para Linux, rode o `build` em Linux (na própria máquina ou no CI) ou passe `--stub` com um runtime de Linux. Ainda não há runtime de Linux pronto para baixar: o CI compila um, mas não o guarda. Em Linux, a execução foi testada só no Ubuntu 24.04 x86_64, no CI, com o `build` feito ali mesmo; `--stub` não foi testado rodando.
 
 ```php
 <?php
@@ -84,7 +84,7 @@ Conferidos no macOS 27 ARM64, com Rust 1.97.1 e Command Line Tools (sem Xcode). 
 14. **Modo de desenvolvimento.** Em `solobin dev`, alterar um arquivo de rota muda a resposta seguinte sem reiniciar. Erro mostra página com mensagem, arquivo e linha; em `serve` a resposta é um 500 genérico, sem caminho de arquivo. `cargo test --test dev`.
 15. **Laravel de verdade no modo clássico.** Com o PHP completo (`scripts/php-completo.sh`), um `laravel/laravel` 13 criado pelo Composer, com o banco no caminho padrão (`DB_DATABASE` não definido), responde 200 na página inicial, grava e lê no SQLite e mantém sessão por cookie, tanto em `solobin serve` quanto empacotado. No empacotado, o `.env` fica ao lado do executável e a migração roda pelo próprio binário (`./loja run artisan migrate --force`), sem PHP na máquina. Depois de um segundo `build` com o código alterado, os dados gravados continuam lá. Arquivo em `storage/app/public` responde em `/storage/...` nos dois casos. `cargo test --test laravel`. Depende do build completo pelo StaticPHP, que não foi executado no planejamento; se ele não sair, o critério fica como não testado, com o motivo, e o README diz que Laravel não foi testado.
 16. **Documentação.** Alguém segue o `README.md` em uma pasta vazia e chega ao binário rodando, sem passo que não esteja escrito. O README traz a tabela do que o PHP tem de ruim com o estado de cada linha e os limites conhecidos. Diz qual script de PHP usar e as extensões de cada conjunto, que o servidor precisa do mesmo sistema e arquitetura de quem gerou o binário, em qual Linux a execução foi testada, onde fica o cache e que `parallel()` aceita uma closure por linha. Existe `README.en.md` curto.
-17. **Linux.** O workflow de CI compila o runtime e roda a suíte em Ubuntu x86_64. Não é conferível nesta máquina: fica como "aguarda publicação" até o dono publicar o repositório.
+17. **Linux.** O workflow de CI compila o runtime e roda a suíte em Ubuntu x86_64. Não é conferível nesta máquina; a prova é a execução [51794172267](https://github.com/edsuuu/solobin/actions/runs/51794172267).
 
 ## Fora da v1
 
